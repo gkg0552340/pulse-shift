@@ -88,15 +88,48 @@ function drawWorld(){
  for(const p of particles){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  ctx.restore();
 }
-function drawPlayer(){ctx.save();ctx.translate(player.x+player.w/2,player.y+player.h/2);if(player.invuln>0&&Math.floor(time*16)%2===0)ctx.globalAlpha=.35;ctx.scale(player.face,1);const bob=player.grounded?Math.sin(player.walk)*2:0;ctx.translate(0,bob);
- // legs, boots, coat, backpack, head and flashlight
- rounded(-13,20,11,24,4,'#25343a');rounded(3,20,11,24,4,'#1c3037');rounded(-17,39,17,7,3,'#101b22');rounded(0,39,18,7,3,'#101b22');
- rounded(-19,-5,38,34,8,'#25454a');rounded(-17,-2,34,28,5,'#31565a');ctx.fillStyle='#d3a56e';ctx.fillRect(7,1,7,8);rounded(-23,-1,9,24,4,'#182d34');line(-13,9,15,9,'#71938a',2);
- rounded(-14,-34,29,31,10,'#b38b6e');ctx.fillStyle='#2b2424';ctx.beginPath();ctx.arc(0,-25,16,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-15,-28,30,8);rounded(-15,-15,30,5,2,'#9e785f');ctx.fillStyle='#172c33';ctx.fillRect(4,-21,4,3);ctx.fillStyle='#f1c17b';ctx.fillRect(3,-20,2,2);line(-12,-13,-4,-11,'#714e43',2);
- // flashlight and cone
- rounded(16,5,19,7,3,'#c1a16e');glow(43,9,60,'rgba(241,207,143,ALPHA)',.12);
- if(player.attackTime>0){ctx.strokeStyle='#b8fff0';ctx.lineWidth=5;ctx.beginPath();ctx.arc(24,4,35,-.85,.85);ctx.stroke()}
- ctx.restore()}
+function drawPlayer(){
+ ctx.save();ctx.translate(player.x+player.w/2,player.y+player.h/2);
+ if(player.invuln>0&&Math.floor(time*18)%2===0)ctx.globalAlpha=.28;
+ ctx.scale(player.face,1);
+ const moving=Math.abs(player.vx)>15&&player.grounded;
+ const stride=moving?Math.sin(player.walk*1.8):0;
+ const bob=player.grounded?(moving?Math.abs(stride)*2:Math.sin(time*2)*.8):0;
+ ctx.translate(0,bob);
+ // Ground shadow and soft flashlight spill
+ ctx.save();ctx.scale(1,.22);glow(0,195,42,'rgba(0,0,0,ALPHA)',.65);ctx.restore();
+ // backpack silhouette
+ rounded(-22,-14,14,33,5,'#172c32');rounded(-21,-10,11,19,4,'#36534e');
+ // legs with separate stride animation
+ ctx.save();ctx.translate(-8,18);ctx.rotate(stride*.22);rounded(-5,0,11,25,4,'#25363a');rounded(-7,21,16,7,3,'#101b22');ctx.restore();
+ ctx.save();ctx.translate(7,18);ctx.rotate(-stride*.22);rounded(-5,0,11,25,4,'#1c3037');rounded(-6,21,16,7,3,'#101b22');ctx.restore();
+ // coat body, collar and utility straps
+ rounded(-19,-14,38,37,8,'#1d3c43');rounded(-16,-12,32,31,6,'#31575a');
+ ctx.fillStyle='#d3a56e';ctx.fillRect(8,-7,7,9);
+ line(-12,-9,10,12,'#a9b7a0',3);line(-11,11,13,-7,'#20383d',2);
+ rounded(-4,-14,12,8,3,'#172c31');rounded(-18,-5,8,22,4,'#19343a');
+ // left arm
+ ctx.save();ctx.translate(-15,-7);ctx.rotate(-.12+stride*.12);rounded(-5,0,10,25,4,'#29484c');rounded(-5,19,10,7,3,'#b38b6e');ctx.restore();
+ // flashlight arm and brass torch
+ ctx.save();ctx.translate(15,-4);ctx.rotate(player.attackTime>0?-.75:stride*.08);rounded(-4,0,10,23,4,'#29484c');rounded(-3,18,9,7,3,'#b38b6e');ctx.translate(3,22);ctx.rotate(-.1);rounded(-3,-1,23,7,3,'#b89a68');rounded(15,-2,6,9,2,'#d9c18c');ctx.restore();
+ // neck, head, hair and recognisable eyebrow bandage
+ rounded(-7,-24,14,13,4,'#986f58');
+ rounded(-14,-43,28,27,10,'#bd9272');
+ ctx.fillStyle='#211f20';ctx.beginPath();ctx.moveTo(-15,-34);ctx.quadraticCurveTo(-17,-53,1,-52);ctx.quadraticCurveTo(18,-52,15,-34);ctx.lineTo(10,-39);ctx.lineTo(4,-44);ctx.lineTo(-3,-39);ctx.lineTo(-12,-37);ctx.closePath();ctx.fill();
+ // fringe
+ ctx.fillStyle='#292426';ctx.beginPath();ctx.moveTo(-14,-38);ctx.quadraticCurveTo(-4,-49,4,-43);ctx.lineTo(0,-34);ctx.lineTo(-8,-37);ctx.closePath();ctx.fill();
+ // face details
+ ctx.fillStyle='#392b28';ctx.fillRect(4,-31,4,2);ctx.fillStyle='#f2d0a6';ctx.fillRect(5,-30,2,2);
+ line(-10,-24,-2,-23,'#815b4c',2);
+ // small pale bandage above eyebrow
+ ctx.save();ctx.translate(-7,-35);ctx.rotate(-.22);rounded(-5,-2,12,4,2,'#e6d4bb');line(-1,-2,1,2,'#b99d83',1);ctx.restore();
+ // coat hem highlights and amber shoulder patch
+ line(-13,17,13,17,'#66857a',2);rounded(10,-11,7,8,2,'#d3a56e');
+ // torch beam is subtle, directional and visible against dark station
+ glow(48,18,82,'rgba(241,207,143,ALPHA)',.17);
+ if(player.attackTime>0){ctx.strokeStyle='#c4fff0';ctx.lineWidth=4;ctx.shadowColor='#8ce5d2';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(22,5,38,-.9,.9);ctx.stroke()}
+ ctx.restore();
+}
 function render(){ctx.clearRect(0,0,W,H);drawBackground();if(mode!=='title'){drawWorld()}if(mode==='title'){// subtle title background scene preview
  ctx.save();ctx.globalAlpha=.18;ctx.translate(-camera*.15,0);for(let i=0;i<9;i++){rounded(i*210+50,480,100,220,6,'#29434a')}ctx.restore()}}
 function frame(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;if(mode==='play')update(dt);else time+=dt;render();requestAnimationFrame(frame)}requestAnimationFrame(frame);
