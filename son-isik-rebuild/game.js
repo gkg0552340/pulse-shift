@@ -195,7 +195,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
  const scene=echoScenes.find(v=>!v.seen&&Math.abs(player.x-v.x)<92);
  if(scene){scene.seen=true;emit(scene.x,625,'#b8a5e8',22);saveGame();showDialogue(scene.lines)}
  const count=memories.filter(m=>m.found).length;
- $('goal').textContent=count<3?'Anı parçalarını bul · '+count+'/3':!relays.every(r=>r.active)?'Sinyal düğümlerini etkinleştir · '+relays.filter(r=>r.active).length+'/3':'Gölgeyi yen ve çıkışa ulaş';
+ $('goal').textContent=count<3?'Anı parçalarını bul · '+count+'/3':!relays.every(r=>r.active)?'Sinyal düğümlerini etkinleştir · '+relays.filter(r=>r.active).length+'/3':boss.alive?'Gölgeyi yen ve çıkışa ulaş':'ÇIKIŞA ULAŞ';
  const zoneIndex=cameraZones.findIndex(z=>player.x+player.w/2>=z.x&&player.x+player.w/2<z.x+z.w);if(zoneIndex!==currentZone&&zoneIndex>=0&&noticeTimer<=0){currentZone=zoneIndex;showNotice('BÖLGE · '+zoneNames[zoneIndex])}
  camera=lerp(camera,clamp(player.x-W*.34,0,worldWidth-W),Math.min(1,dt*5));
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
