@@ -20,7 +20,7 @@ let echoMastery=false;
 const enemies=[{x:1190,min:1100,max:1510,dir:1,hp:2,alive:true,hit:0,cooldown:.5,windup:0,lunge:0},{x:2850,min:2750,max:3280,dir:-1,hp:3,alive:true,hit:0,cooldown:1,windup:0,lunge:0},{x:4200,min:4000,max:4530,dir:1,hp:4,alive:true,hit:0,cooldown:1.4,windup:0,lunge:0}];
 const checkpoints=[{x:1045,active:false},{x:2600,active:false},{x:3570,active:false}];
 const relays=[{x:3710,active:false},{x:3950,active:false},{x:4190,active:false}];
-const medkits=[{x:1470,y:535,used:false},{x:3135,y:510,used:false},{x:4350,y:535,used:false}];
+const medkits=[{x:1470,y:535,used:false},{x:3135,y:510,used:false},{x:4350,y:640,used:false}];
 const archives=[
  {x:850,read:false,lines:[['ARŞİV KAYDI 01','İstasyon tahliye edilmedi. Kapılar içeriden kilitlendi.'],['ARIN','Bizi burada kim tuttu?'],['ARŞİV KAYDI 01','Kayıt sahibi: Arin. Yetki seviyesi: sıfır.']]},
  {x:2380,read:false,lines:[['ARŞİV KAYDI 02','Deney, anıları enerjiye dönüştürmeyi amaçlıyordu.'],['ARIN','Anılarımızı... yakıt mı yaptılar?'],['BİLİNMEYEN','Bir şeyleri hatırlamaman için çok uğraştılar.']]},
