@@ -261,7 +261,7 @@ function drawWorld(){
 function drawPlayer(){
  ctx.save();ctx.translate(player.x+player.w/2,player.y+player.h/2);
  if(player.invuln>0&&Math.floor(time*18)%2===0)ctx.globalAlpha=.28;
- ctx.scale(player.face,1);
+ ctx.scale(player.attackTime>0?player.attackDir:player.face,1);
  const moving=Math.abs(player.vx)>15&&player.grounded;
  const stride=moving?Math.sin(player.walk*1.8):0;
  const airborne=!player.grounded;const bob=player.grounded?(moving?Math.abs(stride)*2:Math.sin(time*2)*.8):0;
