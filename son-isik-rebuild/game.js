@@ -149,15 +149,17 @@ function drawPlayer(){
  ctx.scale(player.face,1);
  const moving=Math.abs(player.vx)>15&&player.grounded;
  const stride=moving?Math.sin(player.walk*1.8):0;
- const bob=player.grounded?(moving?Math.abs(stride)*2:Math.sin(time*2)*.8):0;
- ctx.translate(0,bob);
+ const airborne=!player.grounded;const bob=player.grounded?(moving?Math.abs(stride)*2:Math.sin(time*2)*.8):0;
+ const slash=player.attackTime>0;const attackPhase=slash?1-player.attackTime/.22:0;
+ ctx.translate(slash?Math.sin(attackPhase*Math.PI)*3:0,bob);
+ if(airborne)ctx.rotate(clamp(player.vy/1800,-.22,.28));
  // Ground shadow and soft flashlight spill
  ctx.save();ctx.scale(1,.22);glow(0,195,42,'rgba(0,0,0,ALPHA)',.65);ctx.restore();
  // backpack silhouette
  rounded(-22,-14,14,33,5,'#172c32');rounded(-21,-10,11,19,4,'#36534e');
  // legs with separate stride animation
- ctx.save();ctx.translate(-8,18);ctx.rotate(stride*.22);rounded(-5,0,11,25,4,'#25363a');rounded(-7,21,16,7,3,'#101b22');ctx.restore();
- ctx.save();ctx.translate(7,18);ctx.rotate(-stride*.22);rounded(-5,0,11,25,4,'#1c3037');rounded(-6,21,16,7,3,'#101b22');ctx.restore();
+ ctx.save();ctx.translate(-8,18);ctx.rotate(airborne?-.48:stride*.22);rounded(-5,0,11,25,4,'#25363a');rounded(-7,21,16,7,3,'#101b22');ctx.restore();
+ ctx.save();ctx.translate(7,18);ctx.rotate(airborne?.42:-stride*.22);rounded(-5,0,11,25,4,'#1c3037');rounded(-6,21,16,7,3,'#101b22');ctx.restore();
  // coat body, collar and utility straps
  rounded(-19,-14,38,37,8,'#1d3c43');rounded(-16,-12,32,31,6,'#31575a');
  ctx.fillStyle='#d3a56e';ctx.fillRect(8,-7,7,9);
@@ -166,7 +168,7 @@ function drawPlayer(){
  // left arm
  ctx.save();ctx.translate(-15,-7);ctx.rotate(-.12+stride*.12);rounded(-5,0,10,25,4,'#29484c');rounded(-5,19,10,7,3,'#b38b6e');ctx.restore();
  // flashlight arm and brass torch
- ctx.save();ctx.translate(15,-4);ctx.rotate(player.attackTime>0?-.75:stride*.08);rounded(-4,0,10,23,4,'#29484c');rounded(-3,18,9,7,3,'#b38b6e');ctx.translate(3,22);ctx.rotate(-.1);rounded(-3,-1,23,7,3,'#b89a68');rounded(15,-2,6,9,2,'#d9c18c');ctx.restore();
+ ctx.save();ctx.translate(15,-4);ctx.rotate(slash?-.75-Math.sin(attackPhase*Math.PI)*.72:airborne?-.18:stride*.08);rounded(-4,0,10,23,4,'#29484c');rounded(-3,18,9,7,3,'#b38b6e');ctx.translate(3,22);ctx.rotate(-.1);rounded(-3,-1,23,7,3,'#b89a68');rounded(15,-2,6,9,2,'#d9c18c');ctx.restore();
  // neck, head, hair and recognisable eyebrow bandage
  rounded(-7,-24,14,13,4,'#986f58');
  rounded(-14,-43,28,27,10,'#bd9272');
@@ -182,7 +184,8 @@ function drawPlayer(){
  line(-13,17,13,17,'#66857a',2);rounded(10,-11,7,8,2,'#d3a56e');
  // torch beam is subtle, directional and visible against dark station
  glow(48,18,82,'rgba(241,207,143,ALPHA)',.17);
- if(player.attackTime>0){ctx.strokeStyle='#c4fff0';ctx.lineWidth=4;ctx.shadowColor='#8ce5d2';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(22,5,38,-.9,.9);ctx.stroke()}
+ if(slash){ctx.save();ctx.globalAlpha=Math.sin(attackPhase*Math.PI)*.95;ctx.strokeStyle='#d5fff0';ctx.lineWidth=5;ctx.shadowColor='#8ce5d2';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(18,3,44,-1.12+attackPhase*.22,.78+attackPhase*.22);ctx.stroke();ctx.strokeStyle='#f4d39a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(18,3,51,-.92+attackPhase*.22,.48+attackPhase*.22);ctx.stroke();ctx.restore()}
+ if(airborne){ctx.strokeStyle='rgba(172,211,198,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-20,39);ctx.lineTo(-31,48);ctx.moveTo(-8,42);ctx.lineTo(-16,53);ctx.stroke()}
  ctx.restore();
 }
 function render(){ctx.clearRect(0,0,W,H);drawBackground();if(mode!=='title'){drawWorld()}if(mode==='title'){// subtle title background scene preview
