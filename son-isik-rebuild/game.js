@@ -11,7 +11,7 @@ const platforms=[
 {x:720,y:570,w:180},{x:1390,y:555,w:190},{x:2200,y:570,w:210},{x:3050,y:530,w:210},{x:4050,y:570,w:220}
 ];
 const memories=[{x:570,y:610,found:false},{x:2050,y:610,found:false},{x:3190,y:470,found:false}];
-const enemies=[{x:1190,min:1100,max:1510,dir:1,hp:2,alive:true,hit:0},{x:2850,min:2750,max:3280,dir:-1,hp:3,alive:true,hit:0},{x:4200,min:4000,max:4530,dir:1,hp:3,alive:true,hit:0}];
+const enemies=[{x:1190,min:1100,max:1510,dir:1,hp:2,alive:true,hit:0,cooldown:.5,windup:0,lunge:0},{x:2850,min:2750,max:3280,dir:-1,hp:3,alive:true,hit:0,cooldown:1,windup:0,lunge:0},{x:4200,min:4000,max:4530,dir:1,hp:3,alive:true,hit:0,cooldown:1.4,windup:0,lunge:0}];
 const checkpoints=[{x:960,active:false},{x:2600,active:false},{x:3540,active:false}];
 const cameraZones=[{x:0,w:1700},{x:1700,w:1700},{x:3400,w:1700}];
 const particles=[];
@@ -49,7 +49,16 @@ function interact(){if(!ui.dialogue.hidden){nextDialogue();return}const m=memori
  if(player.x>4650&&memories.every(m=>m.found)){mode='ending';ui.touch.hidden=true;ui.ending.hidden=false}
  else if(player.x>4650)showNotice('ÜÇ ANI PARÇASINI BUL')}
 function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;movePlayer(dt);
- for(const e of enemies){if(!e.alive)continue;e.hit=Math.max(0,e.hit-dt);if(e.hit===0){e.x+=e.dir*82*dt;if(e.x<e.min||e.x>e.max)e.dir*=-1}if(rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:e.x-18,y:625,w:36,h:58}))damage()}
+ for(const e of enemies){
+  if(!e.alive)continue;
+  e.hit=Math.max(0,e.hit-dt);e.cooldown=Math.max(0,e.cooldown-dt);
+  const dx=(player.x+player.w/2)-e.x,dist=Math.abs(dx);
+  if(e.lunge>0){e.lunge=Math.max(0,e.lunge-dt);e.x+=e.attackDir*310*dt;e.x=clamp(e.x,e.min,e.max)}
+  else if(e.windup>0){e.windup-=dt;if(e.windup<=0){e.lunge=.24;e.attackDir=Math.sign(dx)||e.dir;e.cooldown=1.65}}
+  else if(dist<235&&e.cooldown<=0&&player.y>570){e.windup=.58;e.dir=Math.sign(dx)||e.dir}
+  else if(e.hit<=0){if(dist<290)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<290?112:76)*dt;if(e.x<e.min||e.x>e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}}
+  if(rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:e.x-18,y:625,w:36,h:58}))damage();
+ }
  for(const cp of checkpoints){if(!cp.active&&Math.abs(player.x-cp.x)<22){cp.active=true;player.checkpoint=cp.x;showNotice('KAYIT NOKTASI AKTİF')}}
  for(const m of memories){if(!m.found&&Math.abs(player.x-m.x)<45&&Math.abs(player.y+35-m.y)<70){input.interact=true;}}
  if(input.interact){input.interact=false;interact()}
@@ -104,7 +113,7 @@ function drawWorld(){
  // checkpoints
  for(const cp of checkpoints){glow(cp.x,630,cp.active?70:38,'rgba(126,225,203,ALPHA)',cp.active?.24:.08);rounded(cp.x-8,632,16,58,3,cp.active?'#8ce5d2':'#526b69');}
  // enemies
- for(const e of enemies){if(!e.alive)continue;ctx.save();ctx.translate(e.x,0);glow(0,650,55,'rgba(216,111,103,ALPHA)',.2);rounded(-19,623,38,58,8,e.hit?'#8c6a62':'#382e38');rounded(-14,635,28,18,5,'#9b6460');ctx.fillStyle='#ffca83';ctx.fillRect(-9,641,6,3);ctx.fillRect(4,641,6,3);rounded(-17,675,12,12,3,'#172a32');rounded(5,675,12,12,3,'#172a32');line(-12,625,-26,647,'#78505a',5);ctx.restore()}
+ for(const e of enemies){if(!e.alive)continue;ctx.save();ctx.translate(e.x,0);glow(0,650,e.windup>0?76:55,'rgba(216,111,103,ALPHA)',e.windup>0?.34:.2);if(e.windup>0){ctx.globalAlpha=.45+Math.sin(time*28)*.25;ctx.strokeStyle='#e9a477';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,650,42,-Math.PI*.9,Math.PI*.9);ctx.stroke();ctx.globalAlpha=1}rounded(-19,623,38,58,8,e.hit?'#b08a78':e.windup>0?'#69434a':'#382e38');rounded(-14,635,28,18,5,'#9b6460');ctx.fillStyle=e.windup>0?'#ffe0a2':'#ffca83';ctx.fillRect(-9,641,6,3);ctx.fillRect(4,641,6,3);rounded(-17,675,12,12,3,'#172a32');rounded(5,675,12,12,3,'#172a32');line(-12,625,e.windup>0? -34:-26, e.windup>0?638:647,'#78505a',6);if(e.windup>0){line(12,640,29,620,'#bd9272',6);glow(31,618,18,'rgba(239,164,119,ALPHA)',.35)}ctx.restore()}
  drawPlayer();
  for(const p of particles){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  ctx.restore();
