@@ -452,8 +452,10 @@ function refreshKeyboardMove(){const left=heldMoveKeys.has('ArrowLeft')||heldMov
 addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.repeat)return;if(['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key)){heldMoveKeys.add(e.key);refreshKeyboardMove()}if([' ','ArrowUp','w','W'].includes(e.key))input.jump=true;if(e.key==='j'||e.key==='J')input.attack=true;if(e.key==='Shift')input.dash=true;if(e.key==='e'||e.key==='E'||e.key==='Enter')interact();if(e.key==='Escape'&&mode==='play')$('pause').click()});
 addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();heldMoveKeys.delete(e.key);refreshKeyboardMove()});
 addEventListener('blur',()=>{heldMoveKeys.clear();input.move=0;input.jump=false;input.attack=false;input.dash=false;input.interact=false;stickPointer=null;nub.style.transform='';});
+addEventListener('pagehide',()=>{if(mode==='play'&&player.grounded)saveGame()});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&mode==='play'){
+  if(player.grounded)saveGame();
   mode='paused';stopAmbience();ui.pause.hidden=false;ui.touch.hidden=true;
   input.move=0;input.jump=false;input.attack=false;input.dash=false;input.interact=false;
   heldMoveKeys.clear();stickPointer=null;nub.style.transform='';
