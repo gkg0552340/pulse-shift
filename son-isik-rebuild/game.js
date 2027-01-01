@@ -4,8 +4,8 @@ const ui={title:$('title'),hud:$('hud'),touch:$('touch'),dialogue:$('dialogue'),
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 let mode='title',last=0,time=0,camera=0,noticeTimer=0,flashTimer=0,dialogueQueue=[],dialogueIndex=0,afterDialogue=null;
 const worldWidth=5100,gravity=1900;
-const input={move:0,jump:false,attack:false,interact:false};
-const player={x:110,y:0,w:42,h:78,vx:0,vy:0,face:1,grounded:false,hp:3,invuln:0,attackTime:0,attackCooldown:0,walk:0,checkpoint:110};
+const input={move:0,jump:false,attack:false,dash:false,interact:false};
+const player={x:110,y:0,w:42,h:78,vx:0,vy:0,face:1,grounded:false,hp:3,invuln:0,attackTime:0,attackCooldown:0,dashTime:0,dashCooldown:0,dashDir:1,walk:0,checkpoint:110};
 const platforms=[
 {x:0,y:690,w:930},{x:1030,y:690,w:760},{x:1880,y:690,w:740},{x:2700,y:690,w:760},{x:3550,y:690,w:1550},
 {x:720,y:570,w:180},{x:1390,y:555,w:190},{x:2200,y:570,w:210},{x:3050,y:530,w:210},{x:4050,y:570,w:220}
@@ -50,6 +50,7 @@ function sfx(name){
  if(!audioReady||!soundEnabled)return;
  if(name==='jump'){tone(260,.13,'triangle',.09,1.8);tone(520,.09,'sine',.035,.8)}
  else if(name==='attack'){tone(190,.11,'sawtooth',.055,2.6);noiseBurst(.12,.055,1800)}
+ else if(name==='dash'){tone(360,.12,'triangle',.07,2.1);noiseBurst(.1,.035,2400)}
  else if(name==='hit'){tone(105,.16,'square',.08,.55);noiseBurst(.14,.075,700)}
  else if(name==='hurt'){tone(125,.28,'sawtooth',.11,.48);tone(72,.3,'sine',.07,.7)}
  else if(name==='pickup'){tone(520,.14,'sine',.08,1.35);tone(780,.22,'sine',.07,1.18)}
@@ -75,7 +76,7 @@ function saveGame(){
  try{const data={version:1,x:player.x,y:player.y,checkpoint:player.checkpoint,hp:player.hp,memories:memories.map(m=>m.found),enemies:enemies.map(e=>({alive:e.alive,hp:e.hp})),checkpoints:checkpoints.map(c=>c.active),relays:relays.map(r=>r.active),boss:{hp:boss.hp,alive:boss.alive,active:boss.active}};localStorage.setItem(SAVE_KEY,JSON.stringify(data));$('continue-save').hidden=false;return true}catch(e){showNotice('KAYIT YAPILAMADI');return false}
 }
 function readSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;const d=JSON.parse(raw);if(d.version!==1||!Array.isArray(d.memories)||d.memories.length!==3)return null;return d}catch(e){return null}}
-function reset(clearSave=true){if(clearSave){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}player.x=110;player.y=612;player.vx=player.vy=0;lifts.forEach(l=>{l.y=650;l.prevY=650;l.dir=-1});player.hp=3;player.invuln=0;player.checkpoint=110;player.grounded=false;player.attackTime=0;player.attackCooldown=0;memories.forEach(m=>m.found=false);projectiles.length=0;enemies.forEach((e,i)=>{e.alive=true;e.hp=i?3:2;e.hit=0;e.cooldown=1;e.windup=0;e.lunge=0});checkpoints.forEach(c=>c.active=false);relays.forEach(r=>r.active=false);boss.hp=boss.maxHp;boss.alive=true;boss.active=false;boss.hit=0;boss.cooldown=1.2;boss.windup=0;boss.lunge=0;boss.attackDir=-1;bossWave.active=false;bossWave.hit=false;$('shards').textContent='ANI 0 / 3';$('hearts').textContent='♥ ♥ ♥';camera=0;dialogueQueue=[];ui.dialogue.hidden=true;$('continue-save').hidden=true}
+function reset(clearSave=true){if(clearSave){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}player.x=110;player.y=612;player.vx=player.vy=0;lifts.forEach(l=>{l.y=650;l.prevY=650;l.dir=-1});player.hp=3;player.invuln=0;player.checkpoint=110;player.grounded=false;player.attackTime=0;player.attackCooldown=0;player.dashTime=0;player.dashCooldown=0;memories.forEach(m=>m.found=false);projectiles.length=0;enemies.forEach((e,i)=>{e.alive=true;e.hp=i?3:2;e.hit=0;e.cooldown=1;e.windup=0;e.lunge=0});checkpoints.forEach(c=>c.active=false);relays.forEach(r=>r.active=false);boss.hp=boss.maxHp;boss.alive=true;boss.active=false;boss.hit=0;boss.cooldown=1.2;boss.windup=0;boss.lunge=0;boss.attackDir=-1;bossWave.active=false;bossWave.hit=false;$('shards').textContent='ANI 0 / 3';$('hearts').textContent='♥ ♥ ♥';camera=0;dialogueQueue=[];ui.dialogue.hidden=true;$('continue-save').hidden=true}
 function restoreSave(){
  const d=readSave();if(!d){showNotice('KAYIT BULUNAMADI');return}
  player.x=clamp(Number(d.x)||110,0,worldWidth-player.w);player.y=Number.isFinite(d.y)?clamp(d.y,350,690):612;player.checkpoint=clamp(Number(d.checkpoint)||110,0,worldWidth-player.w);player.hp=clamp(Number.isFinite(Number(d.hp))?Number(d.hp):3,1,3);player.vx=player.vy=0;player.invuln=1;player.grounded=false;
@@ -102,7 +103,17 @@ function updateLifts(dt){
  }
 }
 function movePlayer(dt){
- const prevY=player.y;player.vx=input.move*300;if(input.move)player.face=Math.sign(input.move);player.x=clamp(player.x+player.vx*dt,0,worldWidth-player.w);player.walk+=Math.abs(player.vx)*dt*.025;
+ const prevY=player.y;
+ player.dashCooldown=Math.max(0,player.dashCooldown-dt);
+ if(input.dash&&player.dashCooldown<=0){
+  player.dashTime=.17;player.dashCooldown=1.05;player.dashDir=input.move?Math.sign(input.move):player.face;
+  player.face=player.dashDir;player.invuln=Math.max(player.invuln,.24);sfx('dash');emit(player.x+player.w/2,player.y+player.h/2,'#8ce5d2',12);
+ }
+ input.dash=false;player.dashTime=Math.max(0,player.dashTime-dt);
+ player.vx=player.dashTime>0?player.dashDir*760:input.move*300;
+ if(input.move&&player.dashTime<=0)player.face=Math.sign(input.move);
+ player.x=clamp(player.x+player.vx*dt,0,worldWidth-player.w);
+ if(player.dashTime>0&&Math.random()<.8)emit(player.x+player.w/2-player.dashDir*18,player.y+player.h/2,'#8ce5d2',1);player.walk+=Math.abs(player.vx)*dt*.025;
  if(input.jump&&player.grounded){sfx('jump');player.vy=-720;player.grounded=false;emit(player.x+20,player.y+player.h,'#a3e9d5',8)}input.jump=false;
  player.vy=Math.min(1000,player.vy+gravity*dt);player.y+=player.vy*dt;player.grounded=false;
  for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&prevY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.grounded=true}}
@@ -272,12 +283,12 @@ if(readSave())$('continue-save').hidden=false;
 // touch joystick
 const stick=$('stick'),nub=$('nub');let stickPointer=null;function setStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.31,len=Math.hypot(dx,dy),scale=Math.min(1,max/(len||1)),x=dx*scale,y=dy*scale;input.move=clamp(x/max,-1,1);nub.style.transform='translate('+x+'px,'+y+'px)'}
 stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function releaseStick(){stickPointer=null;input.move=0;nub.style.transform=''}stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
-document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const a=b.dataset.action;if(a==='jump')input.jump=true;if(a==='attack')input.attack=true;if(a==='interact')interact()}));
-addEventListener('keydown',e=>{if(e.repeat)return;if(['ArrowLeft','a','A'].includes(e.key))input.move=-1;if(['ArrowRight','d','D'].includes(e.key))input.move=1;if([' ','ArrowUp','w','W'].includes(e.key))input.jump=true;if(e.key==='j'||e.key==='J')input.attack=true;if(e.key==='e'||e.key==='E'||e.key==='Enter')interact();if(e.key==='Escape'&&mode==='play')$('pause').click()});
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const a=b.dataset.action;if(a==='jump')input.jump=true;if(a==='attack')input.attack=true;if(a==='dash')input.dash=true;if(a==='interact')interact()}));
+addEventListener('keydown',e=>{if(e.repeat)return;if(['ArrowLeft','a','A'].includes(e.key))input.move=-1;if(['ArrowRight','d','D'].includes(e.key))input.move=1;if([' ','ArrowUp','w','W'].includes(e.key))input.jump=true;if(e.key==='j'||e.key==='J')input.attack=true;if(e.key==='Shift')input.dash=true;if(e.key==='e'||e.key==='E'||e.key==='Enter')interact();if(e.key==='Escape'&&mode==='play')$('pause').click()});
 addEventListener('keyup',e=>{if(['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key))input.move=0});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&mode==='play'){
   mode='paused';stopAmbience();ui.pause.hidden=false;ui.touch.hidden=true;
-  input.move=0;input.jump=false;input.attack=false;
+  input.move=0;input.jump=false;input.attack=false;input.dash=false;
  }
 });
