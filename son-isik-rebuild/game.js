@@ -204,6 +204,22 @@ function drawWorld(){
  ctx.save();ctx.translate(-camera,0);
  // back wall texture panels
  for(let x=0;x<worldWidth;x+=190){ctx.fillStyle=x%380?'#142a33':'#172f37';ctx.fillRect(x,405,180,220);line(x,410,x+170,410,'#355159',2);line(x+18,435,x+18,600,'#243f46',2)}
+ // Three station wings have distinct wall signage and light signatures.
+ const wingSigns=[
+  {x:150,title:'01 / SERVİS TÜNELLERİ',sub:'ERİŞİM: SINIRLI',accent:'#d2a56e'},
+  {x:1850,title:'02 / HAFIZA LABORATUVARI',sub:'ARŞİV SİSTEMİ: KARARSIZ',accent:'#83cdbb'},
+  {x:3550,title:'03 / SİNYAL ÇEKİRDEĞİ',sub:'UYARI: YÜKSEK ENERJİ',accent:'#c88c91'}
+ ];
+ for(let i=0;i<wingSigns.length;i++){
+  const sign=wingSigns[i],pulse=.72+Math.sin(time*2+i)*.08;
+  rounded(sign.x,455,340,68,5,'#0b1b23');
+  ctx.strokeStyle=sign.accent;ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.strokeRect(sign.x,455,340,68);ctx.globalAlpha=1;
+  ctx.fillStyle=sign.accent;ctx.fillRect(sign.x+13,468,4,40);
+  ctx.globalAlpha=pulse;glow(sign.x+321,472,23,'rgba(132,225,195,ALPHA)',.24);ctx.globalAlpha=1;
+  ctx.fillStyle='#e0e8dc';ctx.font='bold 15px DM Sans';ctx.fillText(sign.title,sign.x+27,482);
+  ctx.fillStyle=sign.accent;ctx.font='bold 9px DM Sans';ctx.fillText(sign.sub,sign.x+27,502);
+  for(let k=0;k<3;k++){ctx.fillStyle=k===i?'#e4c58e':'#40575a';ctx.fillRect(sign.x+278+k*13,498,7,4)}
+ }
  // platform surfaces
  for(const p of platforms){const gr=ctx.createLinearGradient(0,p.y,0,p.y+220);gr.addColorStop(0,'#52645e');gr.addColorStop(.035,'#283d40');gr.addColorStop(.3,'#172b34');gr.addColorStop(1,'#09131b');ctx.fillStyle=gr;ctx.fillRect(p.x,p.y,p.w,260);ctx.fillStyle='#8a9c89';ctx.fillRect(p.x,p.y,p.w,4);for(let x=p.x+10;x<p.x+p.w;x+=62){line(x,p.y+25,x+32,p.y+25,'#2c4549',2);line(x+9,p.y+42,x+9,p.y+68,'#223a40',2)}}
  // tracks and sleepers
