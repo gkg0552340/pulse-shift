@@ -169,7 +169,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
   const dx=(player.x+player.w/2)-e.x,dist=Math.abs(dx);
   // The middle sentinel is a ranged unit: it keeps distance and launches a visible bolt.
   if(ei===1){
-   if(e.windup>0){e.windup-=dt;if(e.windup<=0){projectiles.push({x:e.x,y:637,vx:(e.attackDir||e.dir)*390,life:2.1});e.cooldown=2.45;sfx('attack');emit(e.x+Math.sign(dx)*24,637,'#e9a477',7)}}
+   if(e.windup>0){e.windup-=dt;if(e.windup<=0){projectiles.push({x:e.x,y:637,vx:(e.attackDir||e.dir)*390,life:2.1},{x:e.x-((e.attackDir||e.dir)*34),y:637,vx:(e.attackDir||e.dir)*390,life:2.1,delay:.2});e.cooldown=2.8;sfx('attack');emit(e.x+Math.sign(dx)*24,637,'#e9a477',10)}}
    else if(dist<430&&dist>125&&e.cooldown<=0&&player.y>570){e.dir=Math.sign(dx)||e.dir;e.attackDir=e.dir;e.windup=.72}
    else if(e.hit<=0){if(dist<190)e.dir=-Math.sign(dx||1);else if(dist>320)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<190?82:dist>320?55:0)*dt;e.x=clamp(e.x,e.min,e.max)}
   }else{
@@ -181,7 +181,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
   if(ei!==1&&rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:e.x-18,y:625,w:36,h:58}))damage();
  }
  for(let i=projectiles.length-1;i>=0;i--){
-  const p=projectiles[i];p.x+=p.vx*dt;p.life-=dt;
+  const p=projectiles[i];if(p.delay>0){p.delay-=dt;continue}p.x+=p.vx*dt;p.life-=dt;
   if(p.life<=0||p.x<0||p.x>worldWidth||enemies[1].alive===false){projectiles.splice(i,1);continue}
   if(p.reflected&&enemies[1].alive&&rectsOverlap({x:p.x-12,y:p.y-12,w:24,h:24},{x:enemies[1].x-22,y:605,w:44,h:76})){const target=enemies[1];target.hp--;target.hit=.32;sfx('hit');emit(p.x,p.y,'#9be9ef',15);showNotice('ENERJİ MERMİSİ GERİ GÖNDERİLDİ');if(target.hp<=0){target.alive=false;sfx('death');showNotice('SİNYAL AVCISI ETKİSİZ');saveGame()}projectiles.splice(i,1);continue}
   if(rectsOverlap({x:player.x+7,y:player.y+8,w:player.w-14,h:player.h-8},{x:p.x-13,y:p.y-13,w:26,h:26})){if(player.attackTime>0&&Math.sign(p.x-(player.x+player.w/2))===player.attackDir){p.reflected=true;p.vx=(Math.sign(enemies[1].x-p.x)||-1)*560;p.life=1.5;sfx('hit');emit(p.x,p.y,'#9be9ef',12);showNotice('MERMİ PÜSKÜRTÜLDÜ')}else{damage();emit(p.x,p.y,'#e9a477',9);projectiles.splice(i,1)}}
@@ -366,7 +366,7 @@ function drawWorld(){
   ctx.fillStyle='#d7e3dc';ctx.font='bold 8px DM Sans';ctx.textAlign='center';ctx.fillText(ranged?'SİNYAL AVCISI':guardian?'KALKANLI MUHAFIZ':'TÜNEL AVCISI',0,584);ctx.textAlign='left';
   ctx.restore();
  }
- for(const p of projectiles){ctx.save();ctx.globalAlpha=.65;line(p.x-p.vx*.055,p.y,p.x,p.y,p.reflected?'#f4d58a':'#68bdcf',5);ctx.restore();glow(p.x,p.y,38,p.reflected?'rgba(244,213,138,ALPHA)':'rgba(119,213,232,ALPHA)',.42);ctx.fillStyle=p.reflected?'#ffe5a5':'#9be9ef';ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e2ffff';ctx.lineWidth=2;ctx.stroke()}
+ for(const p of projectiles){if(p.delay>0)continue;ctx.save();ctx.globalAlpha=.65;line(p.x-p.vx*.055,p.y,p.x,p.y,p.reflected?'#f4d58a':'#68bdcf',5);ctx.restore();glow(p.x,p.y,38,p.reflected?'rgba(244,213,138,ALPHA)':'rgba(119,213,232,ALPHA)',.42);ctx.fillStyle=p.reflected?'#ffe5a5':'#9be9ef';ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e2ffff';ctx.lineWidth=2;ctx.stroke()}
  drawPlayer();
  for(const p of particles){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  ctx.restore();
