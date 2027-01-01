@@ -60,7 +60,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;movePl
   else if(e.hit<=0){if(dist<290)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<290?112:76)*dt;if(e.x<e.min||e.x>e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}}
   if(rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:e.x-18,y:625,w:36,h:58}))damage();
  }
- if(memories.every(m=>m.found)&&player.x>4380&&!boss.active&&!boss.alive===false){boss.active=true;showDialogue([['BİLİNMEYEN','Son kapının bekçisi. Onu geçmeden çıkış yok.'],['ARIN','O zaman yolumu açacağım.']]);showNotice('SON KARŞILAŞMA')}
+ if(memories.every(m=>m.found)&&player.x>4380&&!boss.active&&boss.alive){boss.active=true;showDialogue([['BİLİNMEYEN','Son kapının bekçisi. Onu geçmeden çıkış yok.'],['ARIN','O zaman yolumu açacağım.']]);showNotice('SON KARŞILAŞMA')}
  if(boss.active&&boss.alive){boss.hit=Math.max(0,boss.hit-dt);boss.cooldown=Math.max(0,boss.cooldown-dt);const dx=player.x+player.w/2-boss.x,dist=Math.abs(dx);if(boss.lunge>0){boss.lunge=Math.max(0,boss.lunge-dt);boss.x=clamp(boss.x+boss.attackDir*390*dt,4440,4720)}else if(boss.windup>0){boss.windup-=dt;if(boss.windup<=0){boss.lunge=.32;boss.attackDir=Math.sign(dx)||-1;boss.cooldown=1.45}}else if(dist<310&&boss.cooldown<=0&&player.y>570){boss.windup=.82}if(rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:boss.x-30,y:605,w:60,h:80}))damage()}
   for(const cp of checkpoints){if(!cp.active&&Math.abs(player.x-cp.x)<22){cp.active=true;player.checkpoint=cp.x;showNotice('KAYIT NOKTASI AKTİF')}}
  for(const m of memories){if(!m.found&&Math.abs(player.x-m.x)<45&&Math.abs(player.y+35-m.y)<70){input.interact=true;}}
