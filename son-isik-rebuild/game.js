@@ -15,7 +15,7 @@ const lifts=[
  {x:3370,y:640,prevY:640,w:112,h:18,minY:505,maxY:650,speed:58,dir:-1}
 ];
 const memories=[{x:570,y:610,found:false},{x:2050,y:610,found:false},{x:3190,y:470,found:false}];
-const echoes=[{x:900,y:650,found:false},{x:2525,y:435,found:false},{x:4100,y:520,found:false}];
+const echoes=[{x:900,y:650,found:false},{x:2525,y:435,found:false},{x:4070,y:520,found:false}];
 let echoMastery=false;
 let gameCompleted=false;
 const enemies=[{x:1190,min:1100,max:1510,dir:1,hp:2,alive:true,hit:0,cooldown:.5,windup:0,lunge:0},{x:2850,min:2750,max:3280,dir:-1,hp:3,alive:true,hit:0,cooldown:1,windup:0,lunge:0},{x:4200,min:4000,max:4530,dir:1,hp:4,alive:true,hit:0,cooldown:1.4,windup:0,lunge:0}];
@@ -191,8 +191,9 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
  if(boss.active&&boss.alive){boss.hit=Math.max(0,boss.hit-dt);boss.cooldown=Math.max(0,boss.cooldown-dt);const dx=player.x+player.w/2-boss.x,dist=Math.abs(dx);if(boss.lunge>0){const wasLunging=boss.lunge;boss.lunge=Math.max(0,boss.lunge-dt);boss.x=clamp(boss.x+boss.attackDir*(boss.hp<=3?510:390)*dt,4440,4720);if(wasLunging>0&&boss.lunge===0){bossWave.x=boss.x;bossWave.r=18;bossWave.life=.72;bossWave.active=true;bossWave.hit=false;bossWave.pulses=boss.hp<=3?2:1;bossWave.delay=0;emit(boss.x,682,'#d98f7c',18)}}else if(boss.windup>0){boss.windup-=dt;if(boss.windup<=0){boss.lunge=boss.hp<=3?.4:.32;boss.cooldown=boss.hp<=3?1.05:1.45;sfx('boss')}}else if(dist<(boss.hp<=3?380:310)&&boss.cooldown<=0&&player.y>570){boss.windup=boss.hp<=3?.68:.92;boss.attackDir=Math.sign(dx)||-1;emit(boss.x+boss.attackDir*48,682,'#efad91',5)}if(rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:boss.x-30,y:605,w:60,h:80}))damage();if(bossWave.active){if(bossWave.delay>0)bossWave.delay=Math.max(0,bossWave.delay-dt);else{const previousRadius=bossWave.r;bossWave.life-=dt;bossWave.r+=520*dt;const waveDistance=Math.abs(player.x+player.w/2-bossWave.x);if(!bossWave.hit&&player.grounded&&waveDistance>=previousRadius-35&&waveDistance<=bossWave.r+20){bossWave.hit=true;damage()}if(bossWave.life<=0){if(bossWave.pulses>1){bossWave.pulses--;bossWave.r=18;bossWave.life=.72;bossWave.hit=false;bossWave.delay=.24;emit(bossWave.x,682,'#e7a08d',14)}else bossWave.active=false}}}}
   for(const cp of checkpoints){if(!cp.active&&Math.abs(player.x-cp.x)<22)activateCheckpoint(cp)}
  for(const m of memories){if(!m.found&&Math.abs(player.x-m.x)<45&&Math.abs(player.y+35-m.y)<70){input.interact=true;}}
- if(input.interact){input.interact=false;interact()}
- const scene=echoScenes.find(v=>!v.seen&&Math.abs(player.x-v.x)<92);
+ const didInteract=input.interact;
+ if(didInteract){input.interact=false;interact()}
+ const scene=!didInteract&&ui.dialogue.hidden?echoScenes.find(v=>!v.seen&&Math.abs(player.x-v.x)<92):null;
  if(scene){scene.seen=true;emit(scene.x,625,'#b8a5e8',22);saveGame();showDialogue(scene.lines)}
  const count=memories.filter(m=>m.found).length;
  $('goal').textContent=count<3?'Anı parçalarını bul · '+count+'/3':!relays.every(r=>r.active)?'Sinyal düğümlerini etkinleştir · '+relays.filter(r=>r.active).length+'/3':boss.alive?'Gölgeyi yen ve çıkışa ulaş':'ÇIKIŞA ULAŞ';
