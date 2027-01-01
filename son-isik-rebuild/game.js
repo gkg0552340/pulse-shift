@@ -256,7 +256,7 @@ function drawWorld(){
  }
  // Residual memory projections: three fleeting figures embedded in the station.
  for(let i=0;i<echoScenes.length;i++){
-  const scene=echoScenes[i],seen=echoes.some(e=>e.x===scene.x&&e.found),flicker=.48+Math.sin(time*5+i*2)*.16+(Math.sin(time*13+i)*.06);
+  const scene=echoScenes[i],seen=scene.seen,flicker=.48+Math.sin(time*5+i*2)*.16+(Math.sin(time*13+i)*.06);
   ctx.globalAlpha=flicker;
   glow(scene.x,646,seen?24:52,'rgba(160,190,224,ALPHA)',seen?.07:.2);
   rounded(scene.x-13,596,26,48,10,'#7599b0');
