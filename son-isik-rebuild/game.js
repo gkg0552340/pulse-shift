@@ -162,7 +162,7 @@ function interact(){if(!ui.dialogue.hidden){nextDialogue();return}const onStatio
  const relay=relays.find(r=>!r.active&&Math.abs(player.x-r.x)<78);
  if(relay){if(!memories.every(m=>m.found)){showNotice('ÖNCE ÜÇ ANI PARÇASINI TOPLA');return}const index=relays.indexOf(relay);if(relays.slice(0,index).some(r=>!r.active)){showNotice('SİNYAL SIRASI HATALI · ÖNCEKİ DÜĞÜMÜ BUL');return}relay.active=true;sfx('relay');emit(relay.x,625,'#8ce5d2',24);showNotice('SİNYAL DÜĞÜMÜ '+(index+1)+'/3 ETKİN');saveGame();if(relays.every(r=>r.active))showDialogue([['BİLİNMEYEN','Üç sinyal birleşti. Kapı açılıyor.'],['ARIN','O zaman son cevaba gidiyorum.']]);return}
  if(player.x>4650&&memories.every(m=>m.found)&&relays.every(r=>r.active)&&!boss.alive){finishGame()}
- else if(player.x>4650&&!memories.every(m=>m.found))showNotice('ÜÇ ANI PARÇASINI BUL');else if(player.x>4650&&!relays.every(r=>r.active))showNotice('ÜÇ SİNYAL DÜĞÜMÜNÜ ETKİNLEŞTİR');else if(player.x>4650&&boss.alive)showNotice('GÖLGEYİ YEN')}
+ else if(player.x>4650&&!memories.every(m=>m.found))showNotice('ÜÇ ANI PARÇASINI BUL');else if(player.x>4650&&!relays.every(r=>r.active))showNotice('ÜÇ SİNYAL DÜĞÜMÜNÜ ETKİNLEŞTİR');else if(player.x>4650&&enemies[2].alive)showNotice('ÖNCE KALKANLI MUHAFIZI YEN');else if(player.x>4650&&boss.alive)showNotice('GÖLGEYİ YEN')}
 function interactionPrompt(){
  const onStationFloor=player.grounded&&Math.abs(player.y+player.h-690)<8;
  const near=(items,range,predicate=()=>true)=>items.find(v=>predicate(v)&&Math.abs(player.x-v.x)<range);
@@ -174,7 +174,7 @@ function interactionPrompt(){
  const panel=near(maintenancePanels,82);if(panel)return !archives[panel.archive].read?'ARŞİV GEREKLİ':hazardBypasses[panel.hazard]?'KAPALI':'BAKIM';
  if(onStationFloor&&near(checkpoints,65,v=>!v.active))return 'KONTROL';
  const relay=near(relays,78,v=>!v.active);if(relay)return !memories.every(m=>m.found)?'ANI GEREKLİ':relays.slice(0,relays.indexOf(relay)).some(r=>!r.active)?'ÖNCEKİ SİNYAL':'SİNYAL';
- if(player.x>4650)return boss.alive?'GÖLGE':'ÇIKIŞ';
+ if(player.x>4650)return enemies[2].alive?'MUHAFIZ':boss.alive?'GÖLGE':'ÇIKIŞ';
  return 'ETKİLEŞ';
 }
 function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const dashButton=$('dash-control');if(dashButton){dashButton.classList.toggle('cooldown',player.dashCooldown>0);dashButton.textContent=player.dashCooldown>0?player.dashCooldown.toFixed(1):'KAÇ'}const interactButton=document.querySelector('[data-action="interact"]');if(interactButton)interactButton.textContent=interactionPrompt();updateLifts(dt);movePlayer(dt);
