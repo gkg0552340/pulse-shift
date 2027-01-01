@@ -265,7 +265,7 @@ function drawPlayer(){
  const moving=Math.abs(player.vx)>15&&player.grounded;
  const stride=moving?Math.sin(player.walk*1.8):0;
  const airborne=!player.grounded;const bob=player.grounded?(moving?Math.abs(stride)*2:Math.sin(time*2)*.8):0;
- const slash=player.attackTime>0;const attackPhase=slash?1-player.attackTime/.22:0;
+ const slash=player.attackTime>0;const attackPhase=slash?1-player.attackTime/.24:0;
  ctx.translate(slash?Math.sin(attackPhase*Math.PI)*3:0,bob);
  if(airborne)ctx.rotate(clamp(player.vy/1800,-.22,.28));
  // Ground shadow and soft flashlight spill
