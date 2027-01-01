@@ -177,7 +177,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
    if(e.lunge>0){e.lunge=Math.max(0,e.lunge-dt);e.x+=e.attackDir*(ei===2?420:310)*dt;e.x=clamp(e.x,e.min,e.max)}
    else if(e.windup>0){e.windup-=dt;if(e.windup<=0){e.lunge=ei===2?.36:.24;e.attackDir=e.attackDir||e.dir;e.cooldown=ei===2?2.3:1.65;sfx('attack')}}
    else if(dist<235&&e.cooldown<=0&&player.y>570){e.dir=Math.sign(dx)||e.dir;e.attackDir=e.dir;e.windup=ei===2?.86:.58}
-   else if(e.hit<=0){if(dist<290)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<290?112:76)*dt;if(e.x<e.min||e.x>e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}}
+   else if(e.hit<=0){if(dist<290&&(ei!==2||dist>118))e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<290?112:76)*dt;if(e.x<e.min||e.x>e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}}
   }
   if(ei!==1&&rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:e.x-18,y:625,w:36,h:58}))damage();
  }
