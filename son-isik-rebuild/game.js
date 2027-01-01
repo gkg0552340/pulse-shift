@@ -15,7 +15,7 @@ const lifts=[
  {x:3370,y:640,prevY:640,w:112,h:18,minY:505,maxY:650,speed:58,dir:-1}
 ];
 const memories=[{x:570,y:610,found:false},{x:2050,y:610,found:false},{x:3190,y:470,found:false}];
-const echoes=[{x:900,y:650,found:false},{x:2525,y:435,found:false},{x:3890,y:650,found:false}];
+const echoes=[{x:900,y:650,found:false},{x:2525,y:435,found:false},{x:4100,y:520,found:false}];
 let echoMastery=false;
 let gameCompleted=false;
 const enemies=[{x:1190,min:1100,max:1510,dir:1,hp:2,alive:true,hit:0,cooldown:.5,windup:0,lunge:0},{x:2850,min:2750,max:3280,dir:-1,hp:3,alive:true,hit:0,cooldown:1,windup:0,lunge:0},{x:4200,min:4000,max:4530,dir:1,hp:4,alive:true,hit:0,cooldown:1.4,windup:0,lunge:0}];
