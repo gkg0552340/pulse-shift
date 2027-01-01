@@ -18,6 +18,11 @@ const memories=[{x:570,y:610,found:false},{x:2050,y:610,found:false},{x:3190,y:4
 const enemies=[{x:1190,min:1100,max:1510,dir:1,hp:2,alive:true,hit:0,cooldown:.5,windup:0,lunge:0},{x:2850,min:2750,max:3280,dir:-1,hp:3,alive:true,hit:0,cooldown:1,windup:0,lunge:0},{x:4200,min:4000,max:4530,dir:1,hp:3,alive:true,hit:0,cooldown:1.4,windup:0,lunge:0}];
 const checkpoints=[{x:1045,active:false},{x:2600,active:false},{x:3570,active:false}];
 const relays=[{x:3710,active:false},{x:3950,active:false},{x:4190,active:false}];
+const archives=[
+ {x:850,read:false,lines:[['ARŞİV KAYDI 01','İstasyon tahliye edilmedi. Kapılar içeriden kilitlendi.'],['ARIN','Bizi burada kim tuttu?'],['ARŞİV KAYDI 01','Kayıt sahibi: Arin. Yetki seviyesi: sıfır.']]},
+ {x:2380,read:false,lines:[['ARŞİV KAYDI 02','Deney, anıları enerjiye dönüştürmeyi amaçlıyordu.'],['ARIN','Anılarımızı... yakıt mı yaptılar?'],['BİLİNMEYEN','Bir şeyleri hatırlamaman için çok uğraştılar.']]},
+ {x:3490,read:false,lines:[['ARŞİV KAYDI 03','Gölge bir yabancı değil. Sinyal, Arin’in bastırdığı anılardan oluşuyor.'],['ARIN','Yani onunla savaşırsam kendimle savaşacağım.'],['BİLİNMEYEN','Artık gerçeği biliyorsun. Seçim senin.']]}
+];
 const cameraZones=[{x:0,w:1700},{x:1700,w:1700},{x:3400,w:1700}];
 const boss={x:4580,hp:9,maxHp:9,alive:true,active:false,hit:0,cooldown:1.2,windup:0,lunge:0,attackDir:-1};
 const particles=[];
@@ -73,14 +78,14 @@ function nextDialogue(){if(ui.dialogue.hidden)return;dialogueIndex++;if(dialogue
 $('continue').addEventListener('pointerdown',e=>{e.preventDefault();nextDialogue()});
 const SAVE_KEY='son-isik-save-v1';
 function saveGame(){
- try{const data={version:1,x:player.x,y:player.y,checkpoint:player.checkpoint,hp:player.hp,memories:memories.map(m=>m.found),enemies:enemies.map(e=>({alive:e.alive,hp:e.hp})),checkpoints:checkpoints.map(c=>c.active),relays:relays.map(r=>r.active),boss:{hp:boss.hp,alive:boss.alive,active:boss.active}};localStorage.setItem(SAVE_KEY,JSON.stringify(data));$('continue-save').hidden=false;return true}catch(e){showNotice('KAYIT YAPILAMADI');return false}
+ try{const data={version:1,x:player.x,y:player.y,checkpoint:player.checkpoint,hp:player.hp,memories:memories.map(m=>m.found),enemies:enemies.map(e=>({alive:e.alive,hp:e.hp})),checkpoints:checkpoints.map(c=>c.active),relays:relays.map(r=>r.active),boss:{hp:boss.hp,alive:boss.alive,active:boss.active},archives:archives.map(a=>a.read)};localStorage.setItem(SAVE_KEY,JSON.stringify(data));$('continue-save').hidden=false;return true}catch(e){showNotice('KAYIT YAPILAMADI');return false}
 }
 function readSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;const d=JSON.parse(raw);if(d.version!==1||!Array.isArray(d.memories)||d.memories.length!==3)return null;return d}catch(e){return null}}
-function reset(clearSave=true){if(clearSave){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}player.x=110;player.y=612;player.vx=player.vy=0;lifts.forEach(l=>{l.y=650;l.prevY=650;l.dir=-1});player.hp=3;player.invuln=0;player.checkpoint=110;player.grounded=false;player.attackTime=0;player.attackCooldown=0;player.dashTime=0;player.dashCooldown=0;memories.forEach(m=>m.found=false);projectiles.length=0;enemies.forEach((e,i)=>{e.alive=true;e.hp=i?3:2;e.hit=0;e.cooldown=1;e.windup=0;e.lunge=0});checkpoints.forEach(c=>c.active=false);relays.forEach(r=>r.active=false);boss.hp=boss.maxHp;boss.alive=true;boss.active=false;boss.hit=0;boss.cooldown=1.2;boss.windup=0;boss.lunge=0;boss.attackDir=-1;bossWave.active=false;bossWave.hit=false;$('shards').textContent='ANI 0 / 3';$('hearts').textContent='♥ ♥ ♥';camera=0;dialogueQueue=[];ui.dialogue.hidden=true;$('continue-save').hidden=true}
+function reset(clearSave=true){if(clearSave){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}player.x=110;player.y=612;player.vx=player.vy=0;lifts.forEach(l=>{l.y=650;l.prevY=650;l.dir=-1});player.hp=3;player.invuln=0;player.checkpoint=110;player.grounded=false;player.attackTime=0;player.attackCooldown=0;player.dashTime=0;player.dashCooldown=0;memories.forEach(m=>m.found=false);archives.forEach(a=>a.read=false);projectiles.length=0;enemies.forEach((e,i)=>{e.alive=true;e.hp=i?3:2;e.hit=0;e.cooldown=1;e.windup=0;e.lunge=0});checkpoints.forEach(c=>c.active=false);relays.forEach(r=>r.active=false);boss.hp=boss.maxHp;boss.alive=true;boss.active=false;boss.hit=0;boss.cooldown=1.2;boss.windup=0;boss.lunge=0;boss.attackDir=-1;bossWave.active=false;bossWave.hit=false;$('shards').textContent='ANI 0 / 3';$('hearts').textContent='♥ ♥ ♥';camera=0;dialogueQueue=[];ui.dialogue.hidden=true;$('continue-save').hidden=true}
 function restoreSave(){
  const d=readSave();if(!d){showNotice('KAYIT BULUNAMADI');return}
  player.x=clamp(Number(d.x)||110,0,worldWidth-player.w);player.y=Number.isFinite(d.y)?clamp(d.y,350,690):612;player.checkpoint=clamp(Number(d.checkpoint)===960?1045:(Number(d.checkpoint)||110),0,worldWidth-player.w);player.hp=clamp(Number.isFinite(Number(d.hp))?Number(d.hp):3,1,3);player.vx=player.vy=0;player.invuln=1;player.grounded=false;
- memories.forEach((m,i)=>m.found=!!d.memories[i]);checkpoints.forEach((c,i)=>c.active=!!(d.checkpoints&&d.checkpoints[i]));relays.forEach((r,i)=>r.active=!!(d.relays&&d.relays[i]));enemies.forEach((e,i)=>{const v=d.enemies&&d.enemies[i];if(v){e.alive=!!v.alive;e.hp=clamp(Number.isFinite(Number(v.hp))?Number(v.hp):1,0,3)}e.hit=0;e.windup=0;e.lunge=0;e.cooldown=1});
+ memories.forEach((m,i)=>m.found=!!d.memories[i]);archives.forEach((a,i)=>a.read=!!(d.archives&&d.archives[i]));checkpoints.forEach((c,i)=>c.active=!!(d.checkpoints&&d.checkpoints[i]));relays.forEach((r,i)=>r.active=!!(d.relays&&d.relays[i]));enemies.forEach((e,i)=>{const v=d.enemies&&d.enemies[i];if(v){e.alive=!!v.alive;e.hp=clamp(Number.isFinite(Number(v.hp))?Number(v.hp):1,0,3)}e.hit=0;e.windup=0;e.lunge=0;e.cooldown=1});
  if(d.boss){boss.hp=clamp(Number.isFinite(Number(d.boss.hp))?Number(d.boss.hp):boss.maxHp,0,boss.maxHp);boss.alive=d.boss.alive!==false;boss.active=!!d.boss.active} 
  $('shards').textContent='ANI '+memories.filter(m=>m.found).length+' / 3';$('hearts').textContent='♥ '.repeat(player.hp)+'♡ '.repeat(3-player.hp);$('hearts').classList.toggle('critical',player.hp===1);camera=clamp(player.x-W*.34,0,worldWidth-W);mode='play';ui.title.hidden=true;ui.hud.hidden=false;ui.touch.hidden=false;ui.ending.hidden=true;ui.pause.hidden=true;showNotice('KAYITLI OYUN YÜKLENDİ')
 }
@@ -127,20 +132,13 @@ function movePlayer(dt){
 function hazardState(h){const t=(time+h.phase)%3.6;return {warning:t>1.8&&t<=2.45,active:t>2.45&&t<3.25}}
 function damage(fall=false){if(player.invuln>0)return;sfx('hurt');player.hp--;player.invuln=1.15;flashTimer=.22;ui.flash.style.opacity=player.hp<=1?'.52':'.28';$('hearts').textContent='♥ '.repeat(player.hp)+'♡ '.repeat(3-player.hp);$('hearts').classList.toggle('critical',player.hp===1);if(player.hp<=0){showNotice('GÜVENLİ NOKTAYA DÖNÜLÜYOR');player.hp=3;$('hearts').textContent='♥ ♥ ♥';$('hearts').classList.remove('critical');player.x=player.checkpoint;player.y=612;player.vy=0;player.invuln=1.8}else if(!fall){player.vx=-player.face*160;showNotice('DARBEDEN KAÇIN')}}
 function interact(){if(!ui.dialogue.hidden){nextDialogue();return}const m=memories.find(v=>!v.found&&Math.abs(player.x-v.x)<75);if(m){m.found=true;sfx('pickup');const n=memories.filter(v=>v.found).length;$('shards').textContent='ANI '+n+' / 3';emit(m.x,m.y,'#f1c27b',24);showNotice('ANI PARÇASI TOPLANDI');saveGame();if(n===1)showDialogue([['ARIN','Bu kolye... Annemin. Burada ne işi var?'],['BİLİNMEYEN','Bazı anılar, hatırlanmaktan korkar.']]);if(n===2)showDialogue([['ARIN','Bu kayıt benim sesim. Ama bunu hiç söylemedim.'],['BİLİNMEYEN','Henüz söylemedin.']]);if(n===3)showDialogue([['BİLİNMEYEN','Üç parça. Son kapı artık açık.'],['ARIN','Kapının ardında ne var?'],['BİLİNMEYEN','Cevap. Ya da daha iyi bir soru.']]);return}
+ const archive=archives.find(a=>!a.read&&Math.abs(player.x-a.x)<82);if(archive){archive.read=true;sfx('relay');emit(archive.x,620,'#8ce5d2',16);showDialogue(archive.lines);saveGame();return}
  const cp=checkpoints.find(c=>!c.active&&Math.abs(player.x-c.x)<65);if(cp){cp.active=true;sfx('checkpoint');player.checkpoint=cp.x;showNotice('KAYIT NOKTASI AKTİF');emit(cp.x,640,'#8ce5d2',16);saveGame();return}
  const relay=relays.find(r=>!r.active&&Math.abs(player.x-r.x)<78);
  if(relay){if(!memories.every(m=>m.found)){showNotice('ÖNCE ÜÇ ANI PARÇASINI TOPLA');return}const index=relays.indexOf(relay);if(relays.slice(0,index).some(r=>!r.active)){showNotice('SİNYAL SIRASI HATALI · ÖNCEKİ DÜĞÜMÜ BUL');return}relay.active=true;sfx('relay');emit(relay.x,625,'#8ce5d2',24);showNotice('SİNYAL DÜĞÜMÜ '+(index+1)+'/3 ETKİN');saveGame();if(relays.every(r=>r.active))showDialogue([['BİLİNMEYEN','Üç sinyal birleşti. Kapı açılıyor.'],['ARIN','O zaman son cevaba gidiyorum.']]);return}
  if(player.x>4650&&memories.every(m=>m.found)&&!boss.alive){mode='ending';stopAmbience();sfx('relay');ui.touch.hidden=true;ui.ending.hidden=false}
  else if(player.x>4650&&!memories.every(m=>m.found))showNotice('ÜÇ ANI PARÇASINI BUL');else if(player.x>4650&&boss.alive)showNotice('GÖLGEYİ YEN')}
 function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const dashButton=$('dash-control');if(dashButton){dashButton.classList.toggle('cooldown',player.dashCooldown>0);dashButton.textContent=player.dashCooldown>0?player.dashCooldown.toFixed(1):'KAÇ'}updateLifts(dt);movePlayer(dt);
- // Boss shockwave: readable floor-level ring, dangerous only while crossing it.
- if(bossWave.active){
-  ctx.save();ctx.globalAlpha=clamp(bossWave.life/.72,0,1)*.9;
-  ctx.strokeStyle='#f0a08d';ctx.lineWidth=7;ctx.shadowColor='#ef8d82';ctx.shadowBlur=20;
-  ctx.beginPath();ctx.ellipse(bossWave.x,687,bossWave.r,13,0,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle='#ffe0bd';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(bossWave.x,687,Math.max(2,bossWave.r-9),7,0,0,Math.PI*2);ctx.stroke();
-  ctx.restore();
- }
  for(let ei=0;ei<enemies.length;ei++){
   const e=enemies[ei];if(!e.alive)continue;
   e.hit=Math.max(0,e.hit-dt);e.cooldown=Math.max(0,e.cooldown-dt);
@@ -198,6 +196,8 @@ function drawWorld(){
  for(let x=0;x<worldWidth;x+=60){ctx.fillStyle='#4b4e49';ctx.fillRect(x,790,36,8)}line(0,785,worldWidth,785,'#7b8980',4);line(0,810,worldWidth,810,'#4a5b5a',4);
  // pillars and warning stripes
  for(let x=280;x<worldWidth;x+=620){ctx.fillStyle='#243d43';ctx.fillRect(x,455,52,235);ctx.fillStyle='#52645e';ctx.fillRect(x-7,450,66,12);for(let j=0;j<5;j++){ctx.fillStyle=j%2?'#d3a66e':'#26383b';ctx.fillRect(x+4+j*9,650,8,20)}}
+ // Boss shockwave rendering belongs in the render pass, not update().
+ if(bossWave.active){ctx.save();ctx.globalAlpha=clamp(bossWave.life/.72,0,1)*.9;ctx.strokeStyle='#f0a08d';ctx.lineWidth=7;ctx.shadowColor='#ef8d82';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(bossWave.x,687,bossWave.r,13,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#ffe0bd';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(bossWave.x,687,Math.max(2,bossWave.r-9),7,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
  // memories
  for(const m of memories){if(m.found)continue;const bob=Math.sin(time*2.3+m.x)*9;glow(m.x,m.y+bob,65,'rgba(238,190,119,ALPHA)',.35);ctx.save();ctx.translate(m.x,m.y+bob);ctx.rotate(time*.55);ctx.fillStyle='#f0c17d';ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(13,0);ctx.lineTo(0,19);ctx.lineTo(-13,0);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0c9';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
  // Vertical service lifts: animated platforms with illuminated edges.
@@ -207,6 +207,8 @@ function drawWorld(){
   for(let k=0;k<6;k++){ctx.fillStyle=k%2?'#d5ac75':'#344e50';ctx.fillRect(l.x+10+k*16,l.y+9,10,5)}
   line(l.x+12,l.y+18,l.x+12,l.y+28,'#45645e',2);line(l.x+l.w-12,l.y+18,l.x+l.w-12,l.y+28,'#45645e',2);
  }
+ // optional story archives: glowing terminals reward exploration.
+ for(let i=0;i<archives.length;i++){const a=archives[i];glow(a.x,618,a.read?28:58,a.read?'rgba(112,154,145,ALPHA)':'rgba(133,224,203,ALPHA)',a.read?.07:.2);rounded(a.x-22,548,44,88,5,'#192f38');rounded(a.x-16,558,32,29,3,a.read?'#405b58':'#4d8277');ctx.fillStyle=a.read?'#829b91':'#a8f0d8';ctx.fillRect(a.x-10,566,20,4);ctx.fillRect(a.x-10,576,13,3);line(a.x-15,614,a.x+15,614,'#6f958a',2);if(!a.read){ctx.strokeStyle='#a4e8d1';ctx.lineWidth=2;ctx.beginPath();ctx.arc(a.x,548,29+Math.sin(time*3+i)*3,Math.PI,Math.PI*2);ctx.stroke();ctx.fillStyle='#d5f7e8';ctx.font='bold 11px DM Sans';ctx.fillText('KAYIT',a.x-17,530)}}
  // sequential signal relay puzzle
  for(let i=0;i<relays.length;i++){const r=relays[i],ready=memories.every(m=>m.found)&&!r.active&&(i===0||relays[i-1].active);glow(r.x,622,r.active?82:ready?58:34,r.active?'rgba(132,232,195,ALPHA)':'rgba(210,166,112,ALPHA)',r.active?.34:ready?.22:.08);rounded(r.x-17,585,34,78,6,r.active?'#315d54':'#243b43');rounded(r.x-11,596,22,19,4,r.active?'#a3e8c7':'#526c6c');ctx.fillStyle=r.active?'#d8ffdf':'#d4ad78';ctx.fillRect(r.x-5,602,10,7);ctx.fillStyle='#c6d4c8';ctx.font='bold 12px DM Sans';ctx.fillText('S'+(i+1),r.x-8,578);if(ready){ctx.strokeStyle='#a4e8d1';ctx.lineWidth=2;ctx.beginPath();ctx.arc(r.x,622,29+Math.sin(time*4)*4,0,Math.PI*2);ctx.stroke()}}
  // station set dressing: benches, signal cabinets and cable trays
