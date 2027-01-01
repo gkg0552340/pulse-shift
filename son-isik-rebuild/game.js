@@ -256,16 +256,16 @@ function drawWorld(){
  }
  // Residual memory projections: three fleeting figures embedded in the station.
  for(let i=0;i<echoScenes.length;i++){
-  const scene=echoScenes[i],flicker=.48+Math.sin(time*5+i*2)*.16+(Math.sin(time*13+i)*.06);
+  const scene=echoScenes[i],seen=echoes.some(e=>e.x===scene.x&&e.found),flicker=.48+Math.sin(time*5+i*2)*.16+(Math.sin(time*13+i)*.06);
   ctx.globalAlpha=flicker;
-  glow(scene.x,646,scene.seen?24:52,'rgba(160,190,224,ALPHA)',scene.seen?.07:.2);
+  glow(scene.x,646,seen?24:52,'rgba(160,190,224,ALPHA)',seen?.07:.2);
   rounded(scene.x-13,596,26,48,10,'#7599b0');
   ctx.fillStyle='#b8d5e5';ctx.beginPath();ctx.arc(scene.x,584,11,0,Math.PI*2);ctx.fill();
   rounded(scene.x-23,624,46,7,3,'#9bbdca');
   ctx.globalAlpha=.34;
   line(scene.x-28,580,scene.x-28,651,'#a6c8dc',2);line(scene.x+28,580,scene.x+28,651,'#a6c8dc',2);
   ctx.globalAlpha=1;
-  if(!scene.seen){ctx.fillStyle='#c8deed';ctx.font='bold 9px DM Sans';ctx.fillText('ANI İZİ',scene.x-18,565)}
+  if(!seen){ctx.fillStyle='#c8deed';ctx.font='bold 9px DM Sans';ctx.fillText('ANI İZİ',scene.x-18,565)}
  }
  // platform surfaces
  for(const p of platforms){const gr=ctx.createLinearGradient(0,p.y,0,p.y+220);gr.addColorStop(0,'#52645e');gr.addColorStop(.035,'#283d40');gr.addColorStop(.3,'#172b34');gr.addColorStop(1,'#09131b');ctx.fillStyle=gr;ctx.fillRect(p.x,p.y,p.w,260);ctx.fillStyle='#8a9c89';ctx.fillRect(p.x,p.y,p.w,4);for(let x=p.x+10;x<p.x+p.w;x+=62){line(x,p.y+25,x+32,p.y+25,'#2c4549',2);line(x+9,p.y+42,x+9,p.y+68,'#223a40',2)}}
