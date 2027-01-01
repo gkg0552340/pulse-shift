@@ -211,7 +211,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
  const scene=!didInteract&&ui.dialogue.hidden?echoScenes.find(v=>!v.seen&&Math.abs(player.x-v.x)<92&&Math.abs(player.y+player.h-646)<90):null;
  if(scene){scene.seen=true;emit(scene.x,625,'#b8a5e8',22);saveGame();showDialogue(scene.lines)}
  const count=memories.filter(m=>m.found).length;
- $('goal').textContent=count<3?'Anı parçalarını bul · '+count+'/3':!relays.every(r=>r.active)?'Sinyal düğümlerini etkinleştir · '+relays.filter(r=>r.active).length+'/3':boss.alive?'Gölgeyi yen ve çıkışa ulaş':'ÇIKIŞA ULAŞ';
+ $('goal').textContent=count<3?'Anı parçalarını bul · '+count+'/3':!relays.every(r=>r.active)?'Sinyal düğümlerini etkinleştir · '+relays.filter(r=>r.active).length+'/3':enemies[2].alive?'Kalkanlı Muhafızı yen':boss.alive?'Gölgeyi yen ve çıkışa ulaş':'ÇIKIŞA ULAŞ';
  const zoneIndex=cameraZones.findIndex(z=>player.x+player.w/2>=z.x&&player.x+player.w/2<z.x+z.w);if(zoneIndex!==currentZone&&zoneIndex>=0&&noticeTimer<=0){currentZone=zoneIndex;showNotice('BÖLGE · '+zoneNames[zoneIndex])}
  camera=lerp(camera,clamp(player.x-W*.34,0,worldWidth-W),Math.min(1,dt*5));
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
