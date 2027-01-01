@@ -226,6 +226,32 @@ function drawWorld(){
  for(let x=0;x<worldWidth;x+=60){ctx.fillStyle='#4b4e49';ctx.fillRect(x,790,36,8)}line(0,785,worldWidth,785,'#7b8980',4);line(0,810,worldWidth,810,'#4a5b5a',4);
  // pillars and warning stripes
  for(let x=280;x<worldWidth;x+=620){ctx.fillStyle='#243d43';ctx.fillRect(x,455,52,235);ctx.fillStyle='#52645e';ctx.fillRect(x-7,450,66,12);for(let j=0;j<5;j++){ctx.fillStyle=j%2?'#d3a66e':'#26383b';ctx.fillRect(x+4+j*9,650,8,20)}}
+ // Zone-specific architecture: each wing gets its own machinery language.
+ // Service tunnels: exposed amber conduits, pressure gauges and heavy access ribs.
+ for(let x=430;x<1580;x+=360){
+  rounded(x,535,112,92,5,'#10242b');ctx.strokeStyle='#6c5943';ctx.lineWidth=3;ctx.strokeRect(x,535,112,92);
+  line(x+12,551,x+100,551,'#bd8b58',5);line(x+12,560,x+12,612,'#53645a',3);line(x+100,560,x+100,612,'#53645a',3);
+  for(let k=0;k<4;k++){ctx.fillStyle=k%2?'#d0a06b':'#293d3e';ctx.fillRect(x+18+k*21,575,13,34)}
+  glow(x+56,547,27,'rgba(218,160,94,ALPHA)',.12);
+  ctx.fillStyle='#d4ae7c';ctx.font='bold 8px DM Sans';ctx.fillText('BASINÇ HATTI',x+17,622);
+ }
+ // Memory laboratory: suspended archive capsules and cool cyan data columns.
+ for(let x=2050;x<3250;x+=300){
+  line(x+38,345,x+38,470,'#4c7c79',4);rounded(x,470,76,142,10,'#102b34');
+  ctx.strokeStyle='#75cdbb';ctx.lineWidth=2;ctx.strokeRect(x+5,475,66,132);
+  rounded(x+13,486,50,104,8,'#173f47');glow(x+38,535,46,'rgba(102,220,204,ALPHA)',.19);
+  for(let k=0;k<5;k++){ctx.globalAlpha=.45+Math.sin(time*2+k+x)*.2;line(x+19+k*9,500,x+19+k*9,575,k%2?'#8ce5d2':'#477f85',2)}ctx.globalAlpha=1;
+  ctx.fillStyle='#9bdccc';ctx.font='bold 8px DM Sans';ctx.fillText('ARŞİV PODU',x+8,624);
+ }
+ // Signal core: thick red power trunks, insulated couplers and reactor coils.
+ for(let x=3740;x<4980;x+=310){
+  line(x,350,x,495,'#633f49',13);line(x+8,350,x+8,495,'#c47778',3);
+  for(let y=390;y<480;y+=30){rounded(x-14,y,36,12,3,'#29383e');line(x-9,y+6,x+17,y+6,'#d18a85',2)}
+  rounded(x-48,510,104,112,8,'#12262f');ctx.strokeStyle='#a45f68';ctx.lineWidth=3;ctx.strokeRect(x-48,510,104,112);
+  for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(x+4,563,18+k*9,39,0,0,Math.PI*2);ctx.strokeStyle=k===1?'#e2a0a0':'#80515d';ctx.lineWidth=3;ctx.stroke()}
+  glow(x+4,563,38,'rgba(218,113,126,ALPHA)',.13);
+  ctx.fillStyle='#d59b9a';ctx.font='bold 8px DM Sans';ctx.fillText('GÜÇ AKTARIMI',x-39,636);
+ }
  // Boss shockwave rendering belongs in the render pass, not update().
  if(bossWave.active){ctx.save();ctx.globalAlpha=clamp(bossWave.life/.72,0,1)*.9;ctx.strokeStyle='#f0a08d';ctx.lineWidth=7;ctx.shadowColor='#ef8d82';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(bossWave.x,687,bossWave.r,13,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#ffe0bd';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(bossWave.x,687,Math.max(2,bossWave.r-9),7,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
  // memories
