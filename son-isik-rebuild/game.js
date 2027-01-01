@@ -176,7 +176,7 @@ function interactionPrompt(){
  const panel=near(maintenancePanels,82);if(panel)return !archives[panel.archive].read?'ARŞİV GEREKLİ':hazardBypasses[panel.hazard]?'KAPALI':'BAKIM';
  if(onStationFloor&&near(checkpoints,65,v=>!v.active))return 'KONTROL';
  const relay=near(relays,78,v=>!v.active);if(relay)return !memories.every(m=>m.found)?'ANI GEREKLİ':relays.slice(0,relays.indexOf(relay)).some(r=>!r.active)?'ÖNCEKİ SİNYAL':'SİNYAL';
- if(player.x>4650)return enemies[2].alive?'MUHAFIZ':boss.alive?'GÖLGE':'ÇIKIŞ';
+ if(player.x>4650)return !memories.every(m=>m.found)?'ANI GEREKLİ':!relays.every(r=>r.active)?'SİNYAL GEREKLİ':enemies[2].alive?'MUHAFIZ':boss.alive?'GÖLGE':'ÇIKIŞ';
  return 'ETKİLEŞ';
 }
 function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const dashButton=$('dash-control');if(dashButton){dashButton.classList.toggle('cooldown',player.dashCooldown>0);dashButton.textContent=player.dashCooldown>0?player.dashCooldown.toFixed(1):'KAÇ'}const interactButton=document.querySelector('[data-action="interact"]');if(interactButton)interactButton.textContent=interactionPrompt();updateLifts(dt);movePlayer(dt);autosaveTimer+=dt;if(autosaveTimer>=8&&player.grounded){saveGame();autosaveTimer=0}if(tutorialStep===0&&Math.abs(input.move)>.25){tutorialStep=1;showNotice('EĞİTİM 2/4 · ZIPLA');}else if(tutorialStep===1&&player.vy< -200){tutorialStep=2;showNotice('EĞİTİM 3/4 · VUR');}else if(tutorialStep===2&&player.attackTime>0){tutorialStep=3;showNotice('EĞİTİM 4/4 · KAÇ');}else if(tutorialStep===3&&player.dashTime>0){tutorialStep=-1;showNotice('EĞİTİM TAMAMLANDI · YOLUNA DEVAM ET');}
