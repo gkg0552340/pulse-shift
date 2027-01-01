@@ -172,7 +172,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
   if(ei===1){
    if(e.windup>0){e.windup-=dt;if(e.windup<=0){projectiles.push({x:e.x,y:637,vx:(e.attackDir||e.dir)*390,life:2.1},{x:e.x-((e.attackDir||e.dir)*34),y:637,vx:(e.attackDir||e.dir)*390,life:2.1,delay:.2});e.cooldown=2.8;sfx('attack');emit(e.x+Math.sign(dx)*24,637,'#e9a477',10)}}
    else if(dist<430&&dist>125&&e.cooldown<=0&&player.y>570){e.dir=Math.sign(dx)||e.dir;e.attackDir=e.dir;e.windup=.72}
-   else if(e.hit<=0){if(dist<190)e.dir=-Math.sign(dx||1);else if(dist>320)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<190?82:dist>320?55:0)*dt;e.x=clamp(e.x,e.min,e.max)}
+   else if(e.hit<=0){e.dir=Math.sign(dx)||e.dir;const moveDir=dist<190?-e.dir:dist>320?e.dir:0;if(moveDir)e.x=clamp(e.x+moveDir*(dist<190?82:55)*dt,e.min,e.max)}
   }else{
    if(e.lunge>0){e.lunge=Math.max(0,e.lunge-dt);e.x+=e.attackDir*(ei===2?420:310)*dt;e.x=clamp(e.x,e.min,e.max)}
    else if(e.windup>0){e.windup-=dt;if(e.windup<=0){e.lunge=ei===2?.36:.24;e.attackDir=e.attackDir||e.dir;e.cooldown=ei===2?2.3:1.65;sfx('attack')}}
