@@ -355,6 +355,7 @@ function drawWorld(){
    rounded(-22,617,44,64,8,e.hit?'#c79a85':'#34464a');rounded(-18,625,36,27,5,'#657a78');rounded(-13,635,26,18,4,'#263b42');rounded(-25,610,16,16,4,'#526c6d');rounded(9,610,16,16,4,'#526c6d');
    line(-13,619,-21,603,'#a7b8ad',5);line(13,619,21,603,'#a7b8ad',5);
    ctx.save();ctx.translate(e.dir*25,648);rounded(-7,-25,14,50,4,e.windup>0?'#e0c08b':'#78969a');rounded(-4,-20,8,40,2,'#314d54');line(0,-16,0,16,'#d5e1d9',2);ctx.restore();
+   if(e.hit>0){glow(e.dir*25,648,34,'rgba(157,226,220,ALPHA)',clamp(e.hit/.3,0,1)*.55);ctx.save();ctx.translate(e.dir*25,648);ctx.strokeStyle='rgba(205,250,241,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-10,-28,20,56,5);ctx.stroke();ctx.restore()}
    ctx.fillStyle='#d5e8dc';ctx.fillRect(-8,641,5,3);ctx.fillRect(4,641,5,3);
   }else{
    // Ragged tunnel stalker with hooked melee limb and exposed shoulder plates.
