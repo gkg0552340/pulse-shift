@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "SON IŞIK",
+  "short_name": "SON IŞIK",
+  "description": "Hikâyesel 2D mobil macera.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#080f17",
+  "theme_color": "#080f17"
+}
