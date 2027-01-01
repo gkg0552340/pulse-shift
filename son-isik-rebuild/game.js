@@ -173,8 +173,8 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
    else if(dist<430&&dist>125&&e.cooldown<=0&&player.y>570){e.dir=Math.sign(dx)||e.dir;e.attackDir=e.dir;e.windup=.72}
    else if(e.hit<=0){if(dist<190)e.dir=-Math.sign(dx||1);else if(dist>320)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<190?82:dist>320?55:0)*dt;e.x=clamp(e.x,e.min,e.max)}
   }else{
-   if(e.lunge>0){e.lunge=Math.max(0,e.lunge-dt);e.x+=e.attackDir*310*dt;e.x=clamp(e.x,e.min,e.max)}
-   else if(e.windup>0){e.windup-=dt;if(e.windup<=0){e.lunge=ei===2?.31:.24;e.attackDir=e.attackDir||e.dir;e.cooldown=ei===2?2.05:1.65;sfx('attack')}}
+   if(e.lunge>0){e.lunge=Math.max(0,e.lunge-dt);e.x+=e.attackDir*(ei===2?420:310)*dt;e.x=clamp(e.x,e.min,e.max)}
+   else if(e.windup>0){e.windup-=dt;if(e.windup<=0){e.lunge=ei===2?.36:.24;e.attackDir=e.attackDir||e.dir;e.cooldown=ei===2?2.3:1.65;sfx('attack')}}
    else if(dist<235&&e.cooldown<=0&&player.y>570){e.dir=Math.sign(dx)||e.dir;e.attackDir=e.dir;e.windup=ei===2?.86:.58}
    else if(e.hit<=0){if(dist<290)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<290?112:76)*dt;if(e.x<e.min||e.x>e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}}
   }
@@ -339,9 +339,9 @@ function drawWorld(){
   const stride=Math.sin(time*8+e.x*.02)*((e.lunge>0||e.windup>0)?3:1);
   const recoil=e.hit>0?Math.sin((e.hit/.3)*Math.PI)*5:0;
   const accent=ranged?'#83dce8':guardian?'#c1d2d0':'#e9a477';
-  glow(0,650,e.windup>0?82:55,ranged?'rgba(112,185,207,ALPHA)':guardian?'rgba(151,183,185,ALPHA)':'rgba(216,111,103,ALPHA)',e.windup>0?.38:.2);
+  glow(0,650,e.lunge>0?(guardian?104:72):e.windup>0?82:55,ranged?'rgba(112,185,207,ALPHA)':guardian?'rgba(151,183,185,ALPHA)':'rgba(216,111,103,ALPHA)',e.lunge>0?(guardian?.48:.32):e.windup>0?.38:.2);
   if(e.windup>0){ctx.globalAlpha=.45+Math.sin(time*28)*.25;ctx.strokeStyle=accent;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,650,42,-Math.PI*.9,Math.PI*.9);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.attackDir*24,ranged?637:680);ctx.lineTo(e.attackDir*(ranged?230:142),ranged?637:680);ctx.stroke();ctx.fillStyle=accent;ctx.beginPath();ctx.arc(e.attackDir*(ranged?230:142),ranged?637:680,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
-  ctx.translate(-recoil,0);ctx.rotate(e.lunge>0?-.12*e.attackDir:e.windup>0?.09*e.dir:0);
+  ctx.translate(-recoil,0);ctx.rotate(e.lunge>0?(guardian?-.2:-.12)*e.attackDir:e.windup>0?.09*e.dir:0);
   if(ranged){
    // Slim signal hunter, shoulder receiver and energized arm cannon.
    rounded(-15,618,30,61,7,e.hit?'#c79a85':'#203c4a');rounded(-19,627,9,34,4,'#365b68');rounded(10,627,9,34,4,'#365b68');rounded(-11,633,22,23,5,'#315b68');
