@@ -16,7 +16,7 @@ const lifts=[
 ];
 const memories=[{x:570,y:610,found:false},{x:2050,y:610,found:false},{x:3190,y:470,found:false}];
 const enemies=[{x:1190,min:1100,max:1510,dir:1,hp:2,alive:true,hit:0,cooldown:.5,windup:0,lunge:0},{x:2850,min:2750,max:3280,dir:-1,hp:3,alive:true,hit:0,cooldown:1,windup:0,lunge:0},{x:4200,min:4000,max:4530,dir:1,hp:3,alive:true,hit:0,cooldown:1.4,windup:0,lunge:0}];
-const checkpoints=[{x:960,active:false},{x:2600,active:false},{x:3540,active:false}];
+const checkpoints=[{x:1045,active:false},{x:2600,active:false},{x:3570,active:false}];
 const relays=[{x:3710,active:false},{x:3950,active:false},{x:4190,active:false}];
 const cameraZones=[{x:0,w:1700},{x:1700,w:1700},{x:3400,w:1700}];
 const boss={x:4580,hp:9,maxHp:9,alive:true,active:false,hit:0,cooldown:1.2,windup:0,lunge:0,attackDir:-1};
@@ -79,7 +79,7 @@ function readSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
 function reset(clearSave=true){if(clearSave){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}player.x=110;player.y=612;player.vx=player.vy=0;lifts.forEach(l=>{l.y=650;l.prevY=650;l.dir=-1});player.hp=3;player.invuln=0;player.checkpoint=110;player.grounded=false;player.attackTime=0;player.attackCooldown=0;player.dashTime=0;player.dashCooldown=0;memories.forEach(m=>m.found=false);projectiles.length=0;enemies.forEach((e,i)=>{e.alive=true;e.hp=i?3:2;e.hit=0;e.cooldown=1;e.windup=0;e.lunge=0});checkpoints.forEach(c=>c.active=false);relays.forEach(r=>r.active=false);boss.hp=boss.maxHp;boss.alive=true;boss.active=false;boss.hit=0;boss.cooldown=1.2;boss.windup=0;boss.lunge=0;boss.attackDir=-1;bossWave.active=false;bossWave.hit=false;$('shards').textContent='ANI 0 / 3';$('hearts').textContent='♥ ♥ ♥';camera=0;dialogueQueue=[];ui.dialogue.hidden=true;$('continue-save').hidden=true}
 function restoreSave(){
  const d=readSave();if(!d){showNotice('KAYIT BULUNAMADI');return}
- player.x=clamp(Number(d.x)||110,0,worldWidth-player.w);player.y=Number.isFinite(d.y)?clamp(d.y,350,690):612;player.checkpoint=clamp(Number(d.checkpoint)||110,0,worldWidth-player.w);player.hp=clamp(Number.isFinite(Number(d.hp))?Number(d.hp):3,1,3);player.vx=player.vy=0;player.invuln=1;player.grounded=false;
+ player.x=clamp(Number(d.x)||110,0,worldWidth-player.w);player.y=Number.isFinite(d.y)?clamp(d.y,350,690):612;player.checkpoint=clamp(Number(d.checkpoint)===960?1045:(Number(d.checkpoint)||110),0,worldWidth-player.w);player.hp=clamp(Number.isFinite(Number(d.hp))?Number(d.hp):3,1,3);player.vx=player.vy=0;player.invuln=1;player.grounded=false;
  memories.forEach((m,i)=>m.found=!!d.memories[i]);checkpoints.forEach((c,i)=>c.active=!!(d.checkpoints&&d.checkpoints[i]));relays.forEach((r,i)=>r.active=!!(d.relays&&d.relays[i]));enemies.forEach((e,i)=>{const v=d.enemies&&d.enemies[i];if(v){e.alive=!!v.alive;e.hp=clamp(Number.isFinite(Number(v.hp))?Number(v.hp):1,0,3)}e.hit=0;e.windup=0;e.lunge=0;e.cooldown=1});
  if(d.boss){boss.hp=clamp(Number.isFinite(Number(d.boss.hp))?Number(d.boss.hp):boss.maxHp,0,boss.maxHp);boss.alive=d.boss.alive!==false;boss.active=!!d.boss.active} 
  $('shards').textContent='ANI '+memories.filter(m=>m.found).length+' / 3';$('hearts').textContent='♥ '.repeat(player.hp)+'♡ '.repeat(3-player.hp);$('hearts').classList.toggle('critical',player.hp===1);camera=clamp(player.x-W*.34,0,worldWidth-W);mode='play';ui.title.hidden=true;ui.hud.hidden=false;ui.touch.hidden=false;ui.ending.hidden=true;ui.pause.hidden=true;showNotice('KAYITLI OYUN YÜKLENDİ')
