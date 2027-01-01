@@ -92,7 +92,7 @@ addEventListener('pointerdown',initAudio,{once:true});addEventListener('keydown'
 function showNotice(s){ui.notice.textContent=s;ui.notice.style.opacity='1';noticeTimer=1.8}
 function showDialogue(lines,done=null){dialogueQueue=lines;dialogueIndex=0;afterDialogue=done;drawDialogue()}
 function drawDialogue(){if(!dialogueQueue.length){ui.dialogue.hidden=true;const fn=afterDialogue;afterDialogue=null;if(fn)fn();return}const item=dialogueQueue[dialogueIndex];sfx('dialogue');$('speaker').textContent=item[0];$('line').textContent=item[1];ui.dialogue.hidden=false}
-function nextDialogue(){if(ui.dialogue.hidden)return;input.jump=false;input.attack=false;input.dash=false;input.interact=false;player.jumpBuffer=0;player.attackBuffer=0;dialogueIndex++;if(dialogueIndex>=dialogueQueue.length){dialogueQueue=[];drawDialogue()}else drawDialogue()}
+function nextDialogue(){if(ui.dialogue.hidden)return;input.move=0;input.jump=false;input.attack=false;input.dash=false;input.interact=false;heldMoveKeys.clear();stickPointer=null;nub.style.transform='';player.jumpBuffer=0;player.attackBuffer=0;dialogueIndex++;if(dialogueIndex>=dialogueQueue.length){dialogueQueue=[];drawDialogue()}else drawDialogue()}
 $('continue').addEventListener('pointerdown',e=>{e.preventDefault();nextDialogue()});
 const SAVE_KEY='son-isik-save-v1';
 function saveGame(){
