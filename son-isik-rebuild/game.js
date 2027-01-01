@@ -132,7 +132,7 @@ function interact(){if(!ui.dialogue.hidden){nextDialogue();return}const m=memori
  if(relay){if(!memories.every(m=>m.found)){showNotice('ÖNCE ÜÇ ANI PARÇASINI TOPLA');return}const index=relays.indexOf(relay);if(relays.slice(0,index).some(r=>!r.active)){showNotice('SİNYAL SIRASI HATALI · ÖNCEKİ DÜĞÜMÜ BUL');return}relay.active=true;sfx('relay');emit(relay.x,625,'#8ce5d2',24);showNotice('SİNYAL DÜĞÜMÜ '+(index+1)+'/3 ETKİN');saveGame();if(relays.every(r=>r.active))showDialogue([['BİLİNMEYEN','Üç sinyal birleşti. Kapı açılıyor.'],['ARIN','O zaman son cevaba gidiyorum.']]);return}
  if(player.x>4650&&memories.every(m=>m.found)&&!boss.alive){mode='ending';stopAmbience();sfx('relay');ui.touch.hidden=true;ui.ending.hidden=false}
  else if(player.x>4650&&!memories.every(m=>m.found))showNotice('ÜÇ ANI PARÇASINI BUL');else if(player.x>4650&&boss.alive)showNotice('GÖLGEYİ YEN')}
-function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;updateLifts(dt);movePlayer(dt);
+function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const dashButton=$('dash-control');if(dashButton){dashButton.classList.toggle('cooldown',player.dashCooldown>0);dashButton.textContent=player.dashCooldown>0?player.dashCooldown.toFixed(1):'KAÇ'}updateLifts(dt);movePlayer(dt);
  for(let ei=0;ei<enemies.length;ei++){
   const e=enemies[ei];if(!e.alive)continue;
   e.hit=Math.max(0,e.hit-dt);e.cooldown=Math.max(0,e.cooldown-dt);
@@ -243,6 +243,8 @@ function drawPlayer(){
  if(airborne)ctx.rotate(clamp(player.vy/1800,-.22,.28));
  // Ground shadow and soft flashlight spill
  ctx.save();ctx.scale(1,.22);glow(0,195,42,'rgba(0,0,0,ALPHA)',.65);ctx.restore();
+ // Dash trail and glow
+ if(player.dashTime>0){glow(-38,0,68,'rgba(116,220,202,ALPHA)',.38);line(-58,-15,-24,-15,'#9bf2dd',3);line(-52,0,-18,0,'#68c9b7',2);line(-45,14,-15,14,'#9bf2dd',2)}
  // backpack silhouette
  rounded(-22,-14,14,33,5,'#172c32');rounded(-21,-10,11,19,4,'#36534e');
  // legs with separate stride animation
