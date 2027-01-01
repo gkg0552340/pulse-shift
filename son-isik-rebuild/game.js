@@ -184,7 +184,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
  for(let i=projectiles.length-1;i>=0;i--){
   const p=projectiles[i];if(p.delay>0){p.delay-=dt;continue}p.x+=p.vx*dt;p.life-=dt;
   if(p.life<=0||p.x<0||p.x>worldWidth||enemies[1].alive===false){projectiles.splice(i,1);continue}
-  if(p.reflected&&enemies[1].alive&&rectsOverlap({x:p.x-12,y:p.y-12,w:24,h:24},{x:enemies[1].x-22,y:605,w:44,h:76})){const target=enemies[1];target.hp--;target.hit=.32;sfx('hit');emit(p.x,p.y,'#9be9ef',15);showNotice('ENERJİ MERMİSİ GERİ GÖNDERİLDİ');if(target.hp<=0){target.alive=false;sfx('death');showNotice('SİNYAL AVCISI ETKİSİZ');saveGame()}projectiles.splice(i,1);continue}
+  if(p.reflected&&enemies[1].alive&&rectsOverlap({x:p.x-12,y:p.y-12,w:24,h:24},{x:enemies[1].x-22,y:605,w:44,h:76})){const target=enemies[1];target.hp--;target.hit=.32;sfx('hit');emit(p.x,p.y,'#9be9ef',15);showNotice('ENERJİ MERMİSİ GERİ GÖNDERİLDİ');if(target.hp<=0){target.alive=false;sfx('death');showNotice('SİNYAL AVCISI ETKİSİZ')}saveGame();projectiles.splice(i,1);continue}
   if(rectsOverlap({x:player.x+7,y:player.y+8,w:player.w-14,h:player.h-8},{x:p.x-13,y:p.y-13,w:26,h:26})){if(player.attackTime>0&&Math.sign(p.x-(player.x+player.w/2))===player.attackDir){p.reflected=true;p.vx=(Math.sign(enemies[1].x-p.x)||-1)*560;p.life=1.5;sfx('hit');emit(p.x,p.y,'#9be9ef',12);showNotice('MERMİ PÜSKÜRTÜLDÜ')}else{damage();emit(p.x,p.y,'#e9a477',9);projectiles.splice(i,1)}}
  }
  if(memories.every(m=>m.found)&&relays.every(r=>r.active)&&player.x>4380&&!boss.active&&boss.alive){boss.active=true;sfx('boss');showDialogue([['BİLİNMEYEN','Son kapının bekçisi. Onu geçmeden çıkış yok.'],['ARIN','O zaman yolumu açacağım.']]);showNotice('SON KARŞILAŞMA')}
