@@ -364,7 +364,7 @@ function drawWorld(){
   }
   ctx.save();ctx.translate(-8,674);ctx.rotate(stride*.035);rounded(-7,0,12,16,3,'#172a32');ctx.restore();ctx.save();ctx.translate(8,674);ctx.rotate(-stride*.035);rounded(-5,0,12,16,3,'#172a32');ctx.restore();
   if(e.hit>0){const impact=clamp(e.hit/.3,0,1);ctx.globalAlpha=.78;ctx.strokeStyle='#fff0dc';ctx.lineWidth=2+impact*2;ctx.beginPath();ctx.arc(0,646,27+impact*8,-Math.PI*.8,Math.PI*.8);ctx.stroke();line(-22,648,-35,637,'#ffe0ce',2);line(20,650,34,640,'#ffe0ce',2);ctx.globalAlpha=1;glow(0,646,48,'rgba(255,210,180,ALPHA)',impact*.3)}
-  if(e.windup>0){ctx.fillStyle='#e9b17b';ctx.fillRect(-20,604,40,3);ctx.fillStyle='#f7d7a6';ctx.fillRect(-20,604,40*(1-e.windup/(guardian?.86:.58)),3)}
+  if(e.windup>0){const totalWindup=guardian?.86:ranged?.72:.58;ctx.fillStyle='#e9b17b';ctx.fillRect(-20,604,40,3);ctx.fillStyle='#f7d7a6';ctx.fillRect(-20,604,40*clamp(1-e.windup/totalWindup,0,1),3)}
   ctx.fillStyle='rgba(5,12,17,.85)';ctx.fillRect(-23,592,46,5);ctx.fillStyle=accent;ctx.fillRect(-21,593,42*(e.hp/(ei===0?2:guardian?4:3)),3);
   ctx.fillStyle='#d7e3dc';ctx.font='bold 8px DM Sans';ctx.textAlign='center';ctx.fillText(ranged?'SİNYAL AVCISI':guardian?'KALKANLI MUHAFIZ':'TÜNEL AVCISI',0,584);ctx.textAlign='left';
   ctx.restore();
