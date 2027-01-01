@@ -23,9 +23,46 @@ function resize(){const dpr=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.
 function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 function glow(x,y,r,color,alpha=1){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color.replace('ALPHA',alpha));g.addColorStop(1,color.replace('ALPHA','0'));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+// Procedural audio: no external files, subscriptions or network requests.
+let audioCtx=null,masterGain=null,ambientNodes=null,audioReady=false;
+function initAudio(){
+ if(audioReady){if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return}
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=.52;masterGain.connect(audioCtx.destination);audioReady=true;
+  audioCtx.resume().catch(()=>{});
+ }catch(e){audioReady=false}
+}
+function tone(freq,duration=.12,type='sine',volume=.12,slide=1){
+ if(!audioReady||!audioCtx)return;
+ try{const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(30,freq),t);o.frequency.exponentialRampToValueAtTime(Math.max(30,freq*slide),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+duration+.02)}catch(e){}
+}
+function noiseBurst(duration=.16,volume=.08,filterFreq=900){
+ if(!audioReady||!audioCtx)return;
+ try{const t=audioCtx.currentTime,n=Math.max(1,Math.floor(audioCtx.sampleRate*duration)),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),g=audioCtx.createGain();src.buffer=buf;filter.type='lowpass';filter.frequency.value=filterFreq;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);src.connect(filter);filter.connect(g);g.connect(masterGain);src.start(t);src.stop(t+duration)}catch(e){}
+}
+function sfx(name){
+ if(!audioReady)return;
+ if(name==='jump'){tone(260,.13,'triangle',.09,1.8);tone(520,.09,'sine',.035,.8)}
+ else if(name==='attack'){tone(190,.11,'sawtooth',.055,2.6);noiseBurst(.12,.055,1800)}
+ else if(name==='hit'){tone(105,.16,'square',.08,.55);noiseBurst(.14,.075,700)}
+ else if(name==='hurt'){tone(125,.28,'sawtooth',.11,.48);tone(72,.3,'sine',.07,.7)}
+ else if(name==='pickup'){tone(520,.14,'sine',.08,1.35);tone(780,.22,'sine',.07,1.18)}
+ else if(name==='relay'){tone(330,.18,'triangle',.075,1.25);tone(495,.25,'sine',.065,1.4)}
+ else if(name==='checkpoint'){tone(220,.25,'sine',.07,1.5);tone(440,.32,'sine',.06,1.25)}
+ else if(name==='boss'){tone(82,.55,'sawtooth',.12,.65);noiseBurst(.35,.08,500)}
+ else if(name==='death'){tone(440,.24,'triangle',.08,.72);tone(220,.4,'sine',.07,.5)}
+ else if(name==='dialogue'){tone(420,.045,'sine',.025,1.08)}
+}
+function startAmbience(){
+ if(!audioReady||ambientNodes)return;
+ try{const t=audioCtx.currentTime,osc=audioCtx.createOscillator(),sub=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),g=audioCtx.createGain();osc.type='sine';osc.frequency.value=54;sub.type='triangle';sub.frequency.value=81;filter.type='lowpass';filter.frequency.value=170;g.gain.value=.0001;osc.connect(filter);sub.connect(filter);filter.connect(g);g.connect(masterGain);osc.start();sub.start();g.gain.setTargetAtTime(.026,t,1.1);ambientNodes={osc,sub,g}}catch(e){}
+}
+function stopAmbience(){if(!ambientNodes||!audioCtx)return;try{ambientNodes.g.gain.setTargetAtTime(.0001,audioCtx.currentTime,.15);const a=ambientNodes;setTimeout(()=>{try{a.osc.stop();a.sub.stop()}catch(e){}},900)}catch(e){}ambientNodes=null}
+addEventListener('pointerdown',initAudio,{once:true});addEventListener('keydown',initAudio,{once:true});
 function showNotice(s){ui.notice.textContent=s;ui.notice.style.opacity='1';noticeTimer=1.8}
 function showDialogue(lines,done=null){dialogueQueue=lines;dialogueIndex=0;afterDialogue=done;drawDialogue()}
-function drawDialogue(){if(!dialogueQueue.length){ui.dialogue.hidden=true;const fn=afterDialogue;afterDialogue=null;if(fn)fn();return}const item=dialogueQueue[dialogueIndex];$('speaker').textContent=item[0];$('line').textContent=item[1];ui.dialogue.hidden=false}
+function drawDialogue(){if(!dialogueQueue.length){ui.dialogue.hidden=true;const fn=afterDialogue;afterDialogue=null;if(fn)fn();return}const item=dialogueQueue[dialogueIndex];sfx('dialogue');$('speaker').textContent=item[0];$('line').textContent=item[1];ui.dialogue.hidden=false}
 function nextDialogue(){if(ui.dialogue.hidden)return;dialogueIndex++;if(dialogueIndex>=dialogueQueue.length){dialogueQueue=[];drawDialogue()}else drawDialogue()}
 $('continue').addEventListener('pointerdown',e=>{e.preventDefault();nextDialogue()});
 const SAVE_KEY='son-isik-save-v1';
@@ -43,29 +80,29 @@ function restoreSave(){
 }
 $('continue-save').addEventListener('click',restoreSave);
 
-function begin(){reset(true);mode='play';ui.title.hidden=true;ui.hud.hidden=false;ui.touch.hidden=false;showDialogue([['ARIN','Başım... Sanki günlerdir uyuyorum.'],['BİLİNMEYEN','Arin. Sonunda uyandın.'],['ARIN','Bu sesi tanıyorum. Ama bu mümkün değil.']])}
+function begin(){initAudio();startAmbience();sfx('checkpoint');reset(true);mode='play';ui.title.hidden=true;ui.hud.hidden=false;ui.touch.hidden=false;showDialogue([['ARIN','Başım... Sanki günlerdir uyuyorum.'],['BİLİNMEYEN','Arin. Sonunda uyandın.'],['ARIN','Bu sesi tanıyorum. Ama bu mümkün değil.']])}
 $('begin').addEventListener('click',begin);$('replay').addEventListener('click',begin);$('restart').addEventListener('click',begin);
-$('pause').addEventListener('click',()=>{if(mode==='play'){mode='paused';ui.pause.hidden=false;ui.touch.hidden=true}});
-$('resume').addEventListener('click',()=>{mode='play';ui.pause.hidden=true;ui.touch.hidden=false});
+$('pause').addEventListener('click',()=>{if(mode==='play'){mode='paused';stopAmbience();ui.pause.hidden=false;ui.touch.hidden=true}});
+$('resume').addEventListener('click',()=>{initAudio();startAmbience();mode='play';ui.pause.hidden=true;ui.touch.hidden=false});
 $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{showNotice('TAM EKRAN DESTEKLENMİYOR')}});
 function rectsOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function movePlayer(dt){
  const prevY=player.y;player.vx=input.move*300;if(input.move)player.face=Math.sign(input.move);player.x=clamp(player.x+player.vx*dt,0,worldWidth-player.w);player.walk+=Math.abs(player.vx)*dt*.025;
- if(input.jump&&player.grounded){player.vy=-720;player.grounded=false;emit(player.x+20,player.y+player.h,'#a3e9d5',8)}input.jump=false;
+ if(input.jump&&player.grounded){sfx('jump');player.vy=-720;player.grounded=false;emit(player.x+20,player.y+player.h,'#a3e9d5',8)}input.jump=false;
  player.vy=Math.min(1000,player.vy+gravity*dt);player.y+=player.vy*dt;player.grounded=false;
  for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&prevY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.grounded=true}}
  if(player.y>H+400){player.x=player.checkpoint;player.y=612;player.vy=0;damage(true)}
  for(const h of hazards){const overlaps=player.x+player.w>h.x&&player.x<h.x+h.w;if(overlaps&&player.grounded&&player.invuln<=0)damage()}
  player.invuln=Math.max(0,player.invuln-dt);player.attackTime=Math.max(0,player.attackTime-dt);player.attackCooldown=Math.max(0,player.attackCooldown-dt);
- if(input.attack&&player.attackCooldown<=0){player.attackTime=.22;player.attackCooldown=.42;emit(player.x+player.w/2+player.face*35,player.y+35,'#f2c17d',5)}input.attack=false;
- if(player.attackTime>0){for(const e of enemies){if(!e.alive||e.hit>0)continue;const box={x:player.face>0?player.x+player.w:player.x-54,y:player.y+14,w:56,h:52};if(rectsOverlap(box,{x:e.x-20,y:625,w:40,h:55})){e.hp--;e.hit=.3;e.x+=player.face*22;emit(e.x,630,'#e99583',9);if(e.hp<=0){e.alive=false;showNotice('TEHDİT ETKİSİZ HALE GETİRİLDİ');saveGame()}}}if(boss.active&&boss.alive&&boss.hit<=0){const box={x:player.face>0?player.x+player.w:player.x-58,y:player.y+8,w:60,h:62};if(rectsOverlap(box,{x:boss.x-32,y:605,w:64,h:85})){boss.hp--;boss.hit=.34;boss.x=clamp(boss.x+player.face*28,4440,4720);emit(boss.x,640,'#e8ad85',15);showNotice('GÖLGE YARALANDI');if(boss.hp<=0){boss.hp=0;boss.alive=false;showNotice('SON ENGEL AŞILDI');emit(boss.x,630,'#f1c27b',42);saveGame()}}}}
+ if(input.attack&&player.attackCooldown<=0){sfx('attack');player.attackTime=.22;player.attackCooldown=.42;emit(player.x+player.w/2+player.face*35,player.y+35,'#f2c17d',5)}input.attack=false;
+ if(player.attackTime>0){for(const e of enemies){if(!e.alive||e.hit>0)continue;const box={x:player.face>0?player.x+player.w:player.x-54,y:player.y+14,w:56,h:52};if(rectsOverlap(box,{x:e.x-20,y:625,w:40,h:55})){e.hp--;e.hit=.3;sfx('hit');e.x+=player.face*22;emit(e.x,630,'#e99583',9);if(e.hp<=0){e.alive=false;sfx('death');showNotice('TEHDİT ETKİSİZ HALE GETİRİLDİ');saveGame()}}}if(boss.active&&boss.alive&&boss.hit<=0){const box={x:player.face>0?player.x+player.w:player.x-58,y:player.y+8,w:60,h:62};if(rectsOverlap(box,{x:boss.x-32,y:605,w:64,h:85})){boss.hp--;boss.hit=.34;sfx('hit');boss.x=clamp(boss.x+player.face*28,4440,4720);emit(boss.x,640,'#e8ad85',15);showNotice('GÖLGE YARALANDI');if(boss.hp<=0){boss.hp=0;boss.alive=false;sfx('death');showNotice('SON ENGEL AŞILDI');emit(boss.x,630,'#f1c27b',42);saveGame()}}}}
 }
-function damage(fall=false){if(player.invuln>0)return;player.hp--;player.invuln=1.15;$('hearts').textContent='♥ '.repeat(player.hp)+'♡ '.repeat(3-player.hp);if(player.hp<=0){showNotice('GÜVENLİ NOKTAYA DÖNÜLÜYOR');player.hp=3;$('hearts').textContent='♥ ♥ ♥';player.x=player.checkpoint;player.y=612;player.vy=0;player.invuln=1.8}else if(!fall){player.vx=-player.face*160;showNotice('DARBEDEN KAÇIN')}}
-function interact(){if(!ui.dialogue.hidden){nextDialogue();return}const m=memories.find(v=>!v.found&&Math.abs(player.x-v.x)<75);if(m){m.found=true;const n=memories.filter(v=>v.found).length;$('shards').textContent='ANI '+n+' / 3';emit(m.x,m.y,'#f1c27b',24);showNotice('ANI PARÇASI TOPLANDI');saveGame();if(n===1)showDialogue([['ARIN','Bu kolye... Annemin. Burada ne işi var?'],['BİLİNMEYEN','Bazı anılar, hatırlanmaktan korkar.']]);if(n===2)showDialogue([['ARIN','Bu kayıt benim sesim. Ama bunu hiç söylemedim.'],['BİLİNMEYEN','Henüz söylemedin.']]);if(n===3)showDialogue([['BİLİNMEYEN','Üç parça. Son kapı artık açık.'],['ARIN','Kapının ardında ne var?'],['BİLİNMEYEN','Cevap. Ya da daha iyi bir soru.']]);return}
- const cp=checkpoints.find(c=>!c.active&&Math.abs(player.x-c.x)<65);if(cp){cp.active=true;player.checkpoint=cp.x;showNotice('KAYIT NOKTASI AKTİF');emit(cp.x,640,'#8ce5d2',16);saveGame();return}
+function damage(fall=false){if(player.invuln>0)return;sfx('hurt');player.hp--;player.invuln=1.15;$('hearts').textContent='♥ '.repeat(player.hp)+'♡ '.repeat(3-player.hp);if(player.hp<=0){showNotice('GÜVENLİ NOKTAYA DÖNÜLÜYOR');player.hp=3;$('hearts').textContent='♥ ♥ ♥';player.x=player.checkpoint;player.y=612;player.vy=0;player.invuln=1.8}else if(!fall){player.vx=-player.face*160;showNotice('DARBEDEN KAÇIN')}}
+function interact(){if(!ui.dialogue.hidden){nextDialogue();return}const m=memories.find(v=>!v.found&&Math.abs(player.x-v.x)<75);if(m){m.found=true;sfx('pickup');const n=memories.filter(v=>v.found).length;$('shards').textContent='ANI '+n+' / 3';emit(m.x,m.y,'#f1c27b',24);showNotice('ANI PARÇASI TOPLANDI');saveGame();if(n===1)showDialogue([['ARIN','Bu kolye... Annemin. Burada ne işi var?'],['BİLİNMEYEN','Bazı anılar, hatırlanmaktan korkar.']]);if(n===2)showDialogue([['ARIN','Bu kayıt benim sesim. Ama bunu hiç söylemedim.'],['BİLİNMEYEN','Henüz söylemedin.']]);if(n===3)showDialogue([['BİLİNMEYEN','Üç parça. Son kapı artık açık.'],['ARIN','Kapının ardında ne var?'],['BİLİNMEYEN','Cevap. Ya da daha iyi bir soru.']]);return}
+ const cp=checkpoints.find(c=>!c.active&&Math.abs(player.x-c.x)<65);if(cp){cp.active=true;sfx('checkpoint');player.checkpoint=cp.x;showNotice('KAYIT NOKTASI AKTİF');emit(cp.x,640,'#8ce5d2',16);saveGame();return}
  const relay=relays.find(r=>!r.active&&Math.abs(player.x-r.x)<78);
- if(relay){if(!memories.every(m=>m.found)){showNotice('ÖNCE ÜÇ ANI PARÇASINI TOPLA');return}const index=relays.indexOf(relay);if(relays.slice(0,index).some(r=>!r.active)){showNotice('SİNYAL SIRASI HATALI · ÖNCEKİ DÜĞÜMÜ BUL');return}relay.active=true;emit(relay.x,625,'#8ce5d2',24);showNotice('SİNYAL DÜĞÜMÜ '+(index+1)+'/3 ETKİN');saveGame();if(relays.every(r=>r.active))showDialogue([['BİLİNMEYEN','Üç sinyal birleşti. Kapı açılıyor.'],['ARIN','O zaman son cevaba gidiyorum.']]);return}
- if(player.x>4650&&memories.every(m=>m.found)&&!boss.alive){mode='ending';ui.touch.hidden=true;ui.ending.hidden=false}
+ if(relay){if(!memories.every(m=>m.found)){showNotice('ÖNCE ÜÇ ANI PARÇASINI TOPLA');return}const index=relays.indexOf(relay);if(relays.slice(0,index).some(r=>!r.active)){showNotice('SİNYAL SIRASI HATALI · ÖNCEKİ DÜĞÜMÜ BUL');return}relay.active=true;sfx('relay');emit(relay.x,625,'#8ce5d2',24);showNotice('SİNYAL DÜĞÜMÜ '+(index+1)+'/3 ETKİN');saveGame();if(relays.every(r=>r.active))showDialogue([['BİLİNMEYEN','Üç sinyal birleşti. Kapı açılıyor.'],['ARIN','O zaman son cevaba gidiyorum.']]);return}
+ if(player.x>4650&&memories.every(m=>m.found)&&!boss.alive){mode='ending';stopAmbience();sfx('relay');ui.touch.hidden=true;ui.ending.hidden=false}
  else if(player.x>4650&&!memories.every(m=>m.found))showNotice('ÜÇ ANI PARÇASINI BUL');else if(player.x>4650&&boss.alive)showNotice('GÖLGEYİ YEN')}
 function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;movePlayer(dt);
  for(const e of enemies){
@@ -78,7 +115,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;movePl
   else if(e.hit<=0){if(dist<290)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<290?112:76)*dt;if(e.x<e.min||e.x>e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}}
   if(rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:e.x-18,y:625,w:36,h:58}))damage();
  }
- if(memories.every(m=>m.found)&&relays.every(r=>r.active)&&player.x>4380&&!boss.active&&boss.alive){boss.active=true;showDialogue([['BİLİNMEYEN','Son kapının bekçisi. Onu geçmeden çıkış yok.'],['ARIN','O zaman yolumu açacağım.']]);showNotice('SON KARŞILAŞMA')}
+ if(memories.every(m=>m.found)&&relays.every(r=>r.active)&&player.x>4380&&!boss.active&&boss.alive){boss.active=true;sfx('boss');showDialogue([['BİLİNMEYEN','Son kapının bekçisi. Onu geçmeden çıkış yok.'],['ARIN','O zaman yolumu açacağım.']]);showNotice('SON KARŞILAŞMA')}
  if(boss.active&&boss.alive){boss.hit=Math.max(0,boss.hit-dt);boss.cooldown=Math.max(0,boss.cooldown-dt);const dx=player.x+player.w/2-boss.x,dist=Math.abs(dx);if(boss.lunge>0){const wasLunging=boss.lunge;boss.lunge=Math.max(0,boss.lunge-dt);boss.x=clamp(boss.x+boss.attackDir*(boss.hp<=3?510:390)*dt,4440,4720);if(wasLunging>0&&boss.lunge===0){bossWave.x=boss.x;bossWave.r=18;bossWave.life=.72;bossWave.active=true;bossWave.hit=false;emit(boss.x,682,'#d98f7c',18)}}else if(boss.windup>0){boss.windup-=dt;if(boss.windup<=0){boss.lunge=boss.hp<=3?.4:.32;boss.attackDir=Math.sign(dx)||-1;boss.cooldown=boss.hp<=3?1.05:1.45}}else if(dist<(boss.hp<=3?380:310)&&boss.cooldown<=0&&player.y>570){boss.windup=boss.hp<=3?.58:.82}if(rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:boss.x-30,y:605,w:60,h:80}))damage();if(bossWave.active){bossWave.life-=dt;bossWave.r+=520*dt;if(!bossWave.hit&&player.grounded&&Math.abs(player.x+player.w/2-bossWave.x)<bossWave.r+20&&Math.abs(player.x+player.w/2-bossWave.x)>bossWave.r-35){bossWave.hit=true;damage()}if(bossWave.life<=0)bossWave.active=false}}
   for(const cp of checkpoints){if(!cp.active&&Math.abs(player.x-cp.x)<22){cp.active=true;player.checkpoint=cp.x;showNotice('KAYIT NOKTASI AKTİF');saveGame()}}
  for(const m of memories){if(!m.found&&Math.abs(player.x-m.x)<45&&Math.abs(player.y+35-m.y)<70){input.interact=true;}}
