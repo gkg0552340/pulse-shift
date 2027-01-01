@@ -160,7 +160,7 @@ function interact(){if(!ui.dialogue.hidden){nextDialogue();return}const m=memori
  const cp=checkpoints.find(c=>!c.active&&Math.abs(player.x-c.x)<65);if(cp){activateCheckpoint(cp);return}
  const relay=relays.find(r=>!r.active&&Math.abs(player.x-r.x)<78);
  if(relay){if(!memories.every(m=>m.found)){showNotice('ÖNCE ÜÇ ANI PARÇASINI TOPLA');return}const index=relays.indexOf(relay);if(relays.slice(0,index).some(r=>!r.active)){showNotice('SİNYAL SIRASI HATALI · ÖNCEKİ DÜĞÜMÜ BUL');return}relay.active=true;sfx('relay');emit(relay.x,625,'#8ce5d2',24);showNotice('SİNYAL DÜĞÜMÜ '+(index+1)+'/3 ETKİN');saveGame();if(relays.every(r=>r.active))showDialogue([['BİLİNMEYEN','Üç sinyal birleşti. Kapı açılıyor.'],['ARIN','O zaman son cevaba gidiyorum.']]);return}
- if(player.x>4650&&memories.every(m=>m.found)&&!boss.alive){mode='ending';stopAmbience();sfx('relay');ui.touch.hidden=true;ui.ending.hidden=false}
+ if(player.x>4650&&memories.every(m=>m.found)&&!boss.alive){finishGame()}
  else if(player.x>4650&&!memories.every(m=>m.found))showNotice('ÜÇ ANI PARÇASINI BUL');else if(player.x>4650&&boss.alive)showNotice('GÖLGEYİ YEN')}
 function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const dashButton=$('dash-control');if(dashButton){dashButton.classList.toggle('cooldown',player.dashCooldown>0);dashButton.textContent=player.dashCooldown>0?player.dashCooldown.toFixed(1):'KAÇ'}updateLifts(dt);movePlayer(dt);
  for(let ei=0;ei<enemies.length;ei++){
@@ -200,8 +200,9 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
  if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0)ui.notice.style.opacity='0'}
  if(flashTimer>0){flashTimer-=dt;ui.flash.style.opacity=String(Math.max(0,flashTimer/.22)*(player.hp<=1?.52:.28))}else ui.flash.style.opacity='0';
- if(player.x>4800&&memories.every(m=>m.found)&&!boss.alive){mode='ending';ui.touch.hidden=true;ui.ending.hidden=false}
+ if(player.x>4800&&memories.every(m=>m.found)&&!boss.alive){finishGame()}
 }
+function finishGame(){if(mode==='ending')return;const found=echoes.filter(e=>e.found).length+archives.filter(a=>a.read).length+fieldLogs.filter(a=>a.read).length+echoScenes.filter(a=>a.seen).length;const total=12;const perfect=found===total;const title=$('ending-title'),overline=$('ending-overline'),copy=$('ending-copy'),stats=$('ending-stats');if(perfect){overline.textContent='BÖLÜM 01 · TAM HAFIZA';title.innerHTML='Hiçbir şey<br><em>kaybolmadı.</em>';copy.textContent='Bütün yankıları, kayıtları ve anı izlerini bir araya getirdin. Gölge sustu; ama bu kez gerçeğin hiçbir parçası geride kalmadı.'}else if(echoMastery){overline.textContent='BÖLÜM 01 · YANKI USTASI';title.innerHTML='Sesini<br><em>hatırladın.</em>';copy.textContent='Üç gizli yankıyı da buldun. İstasyonun susturduğu sesler artık yalnızca karanlığın içinde değil.'}else{overline.textContent='BÖLÜM 01 · SON';title.innerHTML='Birisi<br><em>bekliyor.</em>';copy.textContent='Gölge sustu. Fakat istasyonun bütün sırları çözülmedi. Uzakta, senin sesinle konuşan sinyal hâlâ bekliyor.'}stats.textContent='KEŞİF · '+found+' / '+total+' İZ';mode='ending';stopAmbience();sfx('relay');ui.touch.hidden=true;ui.ending.hidden=false}
 function emit(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=35+Math.random()*180;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.55,color,size:2+Math.random()*4})}}
 function drawBackground(){
  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#132b36');sky.addColorStop(.55,'#0b1b26');sky.addColorStop(1,'#080f17');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
