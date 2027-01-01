@@ -258,12 +258,18 @@ function drawWorld(){
  for(const p of maintenancePanels){const off=hazardBypasses[p.hazard];glow(p.x,615,off?38:58,off?'rgba(132,232,195,ALPHA)':'rgba(210,166,112,ALPHA)',off?.12:.22);rounded(p.x-18,570,36,66,5,'#1a3038');rounded(p.x-12,580,24,22,3,off?'#8ce5d2':'#a87852');ctx.fillStyle=off?'#d8ffdf':'#f0c17d';ctx.fillRect(p.x-6,587,12,5);line(p.x-10,615,p.x+10,615,off?'#8ce5d2':'#bd8e5f',3);ctx.fillStyle='#c6d4c8';ctx.font='bold 10px DM Sans';ctx.fillText(off?'KAPALI':'BAKIM',p.x-21,558)}
  // warning floor grates / steam hazards
  for(const h of hazards){
-   const state=hazardState(h),pulse=.55+Math.sin(time*5+h.phase)*.25;
-   ctx.fillStyle=state.disabled?'#183d36':'#1c292d';ctx.fillRect(h.x,682,h.w,8);
-   for(let k=0;k<6;k++){ctx.fillStyle=k%2?'#d4a66d':'#25383b';ctx.fillRect(h.x+k*13,681,8,9)}
-   glow(h.x+h.w/2,660,45,state.disabled?'rgba(112,214,174,ALPHA)':'rgba(214,173,112,ALPHA)',state.disabled?.08:state.active?.42:state.warning?.3:.08);
-   if(state.warning){ctx.strokeStyle='#e8bd80';ctx.lineWidth=2;ctx.globalAlpha=.45+Math.sin(time*18)*.25;ctx.beginPath();ctx.arc(h.x+h.w/2,670,25,Math.PI,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}
-   for(let k=0;k<4;k++){const rise=(time*75+k*24+h.phase*35)%70;ctx.globalAlpha=(1-rise/70)*(state.active?.48:state.warning?.16:.025);ctx.fillStyle='#a5c6b7';ctx.beginPath();ctx.ellipse(h.x+12+k*17,655-rise,5+rise*.07,10+rise*.12,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+   const state=hazardState(h),pulse=.55+Math.sin(time*5+h.phase)*.25,cx=h.x+h.w/2;
+   // Recessed industrial vent with clear state markings.
+   rounded(h.x-9,674,h.w+18,25,4,'#101d22');ctx.fillStyle=state.disabled?'#285548':'#34464a';ctx.fillRect(h.x-5,678,h.w+10,13);
+   ctx.fillStyle=state.disabled?'#65c5a0':state.active?'#e17b68':state.warning?'#e6bd78':'#637b78';ctx.fillRect(h.x-7,671,5,5);ctx.fillRect(h.x+h.w+2,671,5,5);
+   for(let k=0;k<6;k++){ctx.fillStyle=state.disabled?'#39715c':(k%2?'#d4a66d':'#25383b');ctx.fillRect(h.x+k*(h.w/6),681,h.w/9,9)}
+   // Raised warning pylons and a readable status lamp.
+   for(const side of [-1,1]){const px=cx+side*(h.w/2+8);rounded(px-4,642,8,32,2,'#263b40');glow(px,649,16,state.disabled?'rgba(112,214,174,ALPHA)':state.active?'rgba(239,105,86,ALPHA)':state.warning?'rgba(232,189,128,ALPHA)':'rgba(113,151,145,ALPHA)',state.disabled?.2:state.active?.65:state.warning?.5:.14);ctx.fillStyle=state.disabled?'#83d6b3':state.active?'#f28b70':state.warning?'#f0ce91':'#829b94';ctx.fillRect(px-2,647,4,5)}
+   glow(cx,660,48,state.disabled?'rgba(112,214,174,ALPHA)':state.active?'rgba(225,103,82,ALPHA)':'rgba(214,173,112,ALPHA)',state.disabled?.1:state.active?.5:state.warning?.3:.06);
+   if(state.warning||state.active){ctx.globalAlpha=.55+Math.sin(time*18)*.3;ctx.strokeStyle=state.active?'#f18b72':'#e8bd80';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(h.x-4,668);ctx.lineTo(h.x+h.w+4,668);ctx.stroke();ctx.globalAlpha=1}
+   if(state.active){for(let k=0;k<4;k++){const jetX=h.x+10+k*(h.w-20)/3,jetH=24+Math.sin(time*24+k)*7;ctx.globalAlpha=.7+Math.sin(time*30+k)*.2;ctx.fillStyle=k%2?'#efb27c':'#e77f69';ctx.beginPath();ctx.moveTo(jetX-5,675);ctx.lineTo(jetX,675-jetH);ctx.lineTo(jetX+5,675);ctx.closePath();ctx.fill();ctx.globalAlpha=1}}
+   for(let k=0;k<4;k++){const rise=(time*75+k*24+h.phase*35)%70;ctx.globalAlpha=(1-rise/70)*(state.active?.38:state.warning?.13:.02);ctx.fillStyle=state.active?'#e7b18a':'#a5c6b7';ctx.beginPath();ctx.ellipse(h.x+12+k*17,655-rise,5+rise*.07,10+rise*.12,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+   ctx.fillStyle=state.disabled?'#8ed9b7':state.active?'#f09a7f':state.warning?'#f0cf96':'#809a92';ctx.font='bold 8px DM Sans';ctx.fillText(state.disabled?'BYPASS':state.active?'AKTİF':state.warning?'UYARI':'BASINÇ',h.x-3,637);
  }
  // checkpoints
  for(const cp of checkpoints){glow(cp.x,630,cp.active?70:38,'rgba(126,225,203,ALPHA)',cp.active?.24:.08);rounded(cp.x-8,632,16,58,3,cp.active?'#8ce5d2':'#526b69');}
