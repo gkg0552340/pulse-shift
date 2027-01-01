@@ -155,13 +155,13 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
   const dx=(player.x+player.w/2)-e.x,dist=Math.abs(dx);
   // The middle sentinel is a ranged unit: it keeps distance and launches a visible bolt.
   if(ei===1){
-   if(e.windup>0){e.windup-=dt;if(e.windup<=0){projectiles.push({x:e.x,y:637,vx:(Math.sign(dx)||e.dir)*390,life:2.1});e.cooldown=2.45;sfx('attack');emit(e.x+Math.sign(dx)*24,637,'#e9a477',7)}}
-   else if(dist<430&&dist>125&&e.cooldown<=0&&player.y>570){e.dir=Math.sign(dx)||e.dir;e.windup=.72}
+   if(e.windup>0){e.windup-=dt;if(e.windup<=0){projectiles.push({x:e.x,y:637,vx:(e.attackDir||e.dir)*390,life:2.1});e.cooldown=2.45;sfx('attack');emit(e.x+Math.sign(dx)*24,637,'#e9a477',7)}}
+   else if(dist<430&&dist>125&&e.cooldown<=0&&player.y>570){e.dir=Math.sign(dx)||e.dir;e.attackDir=e.dir;e.windup=.72}
    else if(e.hit<=0){if(dist<190)e.dir=-Math.sign(dx||1);else if(dist>320)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<190?82:dist>320?55:0)*dt;e.x=clamp(e.x,e.min,e.max)}
   }else{
    if(e.lunge>0){e.lunge=Math.max(0,e.lunge-dt);e.x+=e.attackDir*310*dt;e.x=clamp(e.x,e.min,e.max)}
-   else if(e.windup>0){e.windup-=dt;if(e.windup<=0){e.lunge=ei===2?.31:.24;e.attackDir=Math.sign(dx)||e.dir;e.cooldown=ei===2?2.05:1.65;sfx('attack')}}
-   else if(dist<235&&e.cooldown<=0&&player.y>570){e.windup=ei===2?.86:.58;e.dir=Math.sign(dx)||e.dir}
+   else if(e.windup>0){e.windup-=dt;if(e.windup<=0){e.lunge=ei===2?.31:.24;e.attackDir=e.attackDir||e.dir;e.cooldown=ei===2?2.05:1.65;sfx('attack')}}
+   else if(dist<235&&e.cooldown<=0&&player.y>570){e.dir=Math.sign(dx)||e.dir;e.attackDir=e.dir;e.windup=ei===2?.86:.58}
    else if(e.hit<=0){if(dist<290)e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*(dist<290?112:76)*dt;if(e.x<e.min||e.x>e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}}
   }
   if(ei!==1&&rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:e.x-18,y:625,w:36,h:58}))damage();
@@ -173,7 +173,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
   if(rectsOverlap({x:player.x+7,y:player.y+8,w:player.w-14,h:player.h-8},{x:p.x-13,y:p.y-13,w:26,h:26})){if(player.attackTime>0&&Math.sign(p.x-(player.x+player.w/2))===player.attackDir){p.reflected=true;p.vx=(Math.sign(enemies[1].x-p.x)||-1)*560;p.life=1.5;sfx('hit');emit(p.x,p.y,'#9be9ef',12);showNotice('MERMİ PÜSKÜRTÜLDÜ')}else{damage();emit(p.x,p.y,'#e9a477',9);projectiles.splice(i,1)}}
  }
  if(memories.every(m=>m.found)&&relays.every(r=>r.active)&&player.x>4380&&!boss.active&&boss.alive){boss.active=true;sfx('boss');showDialogue([['BİLİNMEYEN','Son kapının bekçisi. Onu geçmeden çıkış yok.'],['ARIN','O zaman yolumu açacağım.']]);showNotice('SON KARŞILAŞMA')}
- if(boss.active&&boss.alive){boss.hit=Math.max(0,boss.hit-dt);boss.cooldown=Math.max(0,boss.cooldown-dt);const dx=player.x+player.w/2-boss.x,dist=Math.abs(dx);if(boss.lunge>0){const wasLunging=boss.lunge;boss.lunge=Math.max(0,boss.lunge-dt);boss.x=clamp(boss.x+boss.attackDir*(boss.hp<=3?510:390)*dt,4440,4720);if(wasLunging>0&&boss.lunge===0){bossWave.x=boss.x;bossWave.r=18;bossWave.life=.72;bossWave.active=true;bossWave.hit=false;emit(boss.x,682,'#d98f7c',18)}}else if(boss.windup>0){boss.windup-=dt;if(boss.windup<=0){boss.lunge=boss.hp<=3?.4:.32;boss.attackDir=Math.sign(dx)||-1;boss.cooldown=boss.hp<=3?1.05:1.45;sfx('boss')}}else if(dist<(boss.hp<=3?380:310)&&boss.cooldown<=0&&player.y>570){boss.windup=boss.hp<=3?.68:.92;boss.attackDir=Math.sign(dx)||-1;emit(boss.x+boss.attackDir*48,682,'#efad91',5)}if(rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:boss.x-30,y:605,w:60,h:80}))damage();if(bossWave.active){bossWave.life-=dt;bossWave.r+=520*dt;if(!bossWave.hit&&player.grounded&&Math.abs(player.x+player.w/2-bossWave.x)<bossWave.r+20&&Math.abs(player.x+player.w/2-bossWave.x)>bossWave.r-35){bossWave.hit=true;damage()}if(bossWave.life<=0)bossWave.active=false}}
+ if(boss.active&&boss.alive){boss.hit=Math.max(0,boss.hit-dt);boss.cooldown=Math.max(0,boss.cooldown-dt);const dx=player.x+player.w/2-boss.x,dist=Math.abs(dx);if(boss.lunge>0){const wasLunging=boss.lunge;boss.lunge=Math.max(0,boss.lunge-dt);boss.x=clamp(boss.x+boss.attackDir*(boss.hp<=3?510:390)*dt,4440,4720);if(wasLunging>0&&boss.lunge===0){bossWave.x=boss.x;bossWave.r=18;bossWave.life=.72;bossWave.active=true;bossWave.hit=false;emit(boss.x,682,'#d98f7c',18)}}else if(boss.windup>0){boss.windup-=dt;if(boss.windup<=0){boss.lunge=boss.hp<=3?.4:.32;boss.cooldown=boss.hp<=3?1.05:1.45;sfx('boss')}}else if(dist<(boss.hp<=3?380:310)&&boss.cooldown<=0&&player.y>570){boss.windup=boss.hp<=3?.68:.92;boss.attackDir=Math.sign(dx)||-1;emit(boss.x+boss.attackDir*48,682,'#efad91',5)}if(rectsOverlap({x:player.x+5,y:player.y+8,w:player.w-10,h:player.h-8},{x:boss.x-30,y:605,w:60,h:80}))damage();if(bossWave.active){bossWave.life-=dt;bossWave.r+=520*dt;if(!bossWave.hit&&player.grounded&&Math.abs(player.x+player.w/2-bossWave.x)<bossWave.r+20&&Math.abs(player.x+player.w/2-bossWave.x)>bossWave.r-35){bossWave.hit=true;damage()}if(bossWave.life<=0)bossWave.active=false}}
   for(const cp of checkpoints){if(!cp.active&&Math.abs(player.x-cp.x)<22)activateCheckpoint(cp)}
  for(const m of memories){if(!m.found&&Math.abs(player.x-m.x)<45&&Math.abs(player.y+35-m.y)<70){input.interact=true;}}
  if(input.interact){input.interact=false;interact()}
