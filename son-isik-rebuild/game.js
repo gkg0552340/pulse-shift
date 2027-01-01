@@ -447,8 +447,8 @@ stick.addEventListener('pointerdown',e=>{e.preventDefault();if(stickPointer!==nu
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}const a=b.dataset.action;if(a==='jump')input.jump=true;if(a==='attack')input.attack=true;if(a==='dash')input.dash=true;if(a==='interact')interact()}));
 const heldMoveKeys=new Set();
 function refreshKeyboardMove(){const left=heldMoveKeys.has('ArrowLeft')||heldMoveKeys.has('a')||heldMoveKeys.has('A'),right=heldMoveKeys.has('ArrowRight')||heldMoveKeys.has('d')||heldMoveKeys.has('D');input.move=left===right?0:left?-1:1}
-addEventListener('keydown',e=>{if(e.repeat)return;if(['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key)){heldMoveKeys.add(e.key);refreshKeyboardMove()}if([' ','ArrowUp','w','W'].includes(e.key))input.jump=true;if(e.key==='j'||e.key==='J')input.attack=true;if(e.key==='Shift')input.dash=true;if(e.key==='e'||e.key==='E'||e.key==='Enter')interact();if(e.key==='Escape'&&mode==='play')$('pause').click()});
-addEventListener('keyup',e=>{heldMoveKeys.delete(e.key);refreshKeyboardMove()});
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.repeat)return;if(['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key)){heldMoveKeys.add(e.key);refreshKeyboardMove()}if([' ','ArrowUp','w','W'].includes(e.key))input.jump=true;if(e.key==='j'||e.key==='J')input.attack=true;if(e.key==='Shift')input.dash=true;if(e.key==='e'||e.key==='E'||e.key==='Enter')interact();if(e.key==='Escape'&&mode==='play')$('pause').click()});
+addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();heldMoveKeys.delete(e.key);refreshKeyboardMove()});
 addEventListener('blur',()=>{heldMoveKeys.clear();input.move=0;input.jump=false;input.attack=false;input.dash=false;input.interact=false;stickPointer=null;nub.style.transform='';});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&mode==='play'){
