@@ -163,7 +163,20 @@ function interact(){if(!ui.dialogue.hidden){nextDialogue();return}const m=memori
  if(relay){if(!memories.every(m=>m.found)){showNotice('ÖNCE ÜÇ ANI PARÇASINI TOPLA');return}const index=relays.indexOf(relay);if(relays.slice(0,index).some(r=>!r.active)){showNotice('SİNYAL SIRASI HATALI · ÖNCEKİ DÜĞÜMÜ BUL');return}relay.active=true;sfx('relay');emit(relay.x,625,'#8ce5d2',24);showNotice('SİNYAL DÜĞÜMÜ '+(index+1)+'/3 ETKİN');saveGame();if(relays.every(r=>r.active))showDialogue([['BİLİNMEYEN','Üç sinyal birleşti. Kapı açılıyor.'],['ARIN','O zaman son cevaba gidiyorum.']]);return}
  if(player.x>4650&&memories.every(m=>m.found)&&relays.every(r=>r.active)&&!boss.alive){finishGame()}
  else if(player.x>4650&&!memories.every(m=>m.found))showNotice('ÜÇ ANI PARÇASINI BUL');else if(player.x>4650&&!relays.every(r=>r.active))showNotice('ÜÇ SİNYAL DÜĞÜMÜNÜ ETKİNLEŞTİR');else if(player.x>4650&&boss.alive)showNotice('GÖLGEYİ YEN')}
-function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const dashButton=$('dash-control');if(dashButton){dashButton.classList.toggle('cooldown',player.dashCooldown>0);dashButton.textContent=player.dashCooldown>0?player.dashCooldown.toFixed(1):'KAÇ'}const interactButton=document.querySelector('[data-action="interact"]');if(interactButton){const near=(items,range,predicate=()=>true)=>items.some(v=>predicate(v)&&Math.abs(player.x-v.x)<range);let prompt='ETKİLEŞ';if(near(echoes,62,v=>!v.found&&Math.abs(player.y+player.h-v.y)<90))prompt='YANKI';else if(near(medkits,72,v=>!v.used&&player.hp<3&&Math.abs(player.y-(v.y-48))<78))prompt='İLK YARDIM';else if(near(archives,82,v=>!v.read))prompt='KAYIT';else if(near(fieldLogs,78,v=>!v.read))prompt='DİNLE';else if(near(maintenancePanels,82))prompt='BAKIM';else if(near(relays,78,v=>!v.active))prompt='SİNYAL';else if(player.x>4650)prompt='ÇIKIŞ';interactButton.textContent=prompt}updateLifts(dt);movePlayer(dt);
+function interactionPrompt(){
+ const near=(items,range,predicate=()=>true)=>items.find(v=>predicate(v)&&Math.abs(player.x-v.x)<range);
+ if(near(memories,75,v=>!v.found))return 'ANI';
+ if(near(echoes,62,v=>!v.found&&Math.abs(player.y+player.h-v.y)<90))return 'YANKI';
+ const kit=near(medkits,72,v=>!v.used&&Math.abs(player.y-(v.y-48))<78);if(kit)return player.hp>=3?'CAN DOLU':'İLK YARDIM';
+ if(near(archives,82,v=>!v.read))return 'KAYIT';
+ if(near(fieldLogs,78,v=>!v.read))return 'DİNLE';
+ const panel=near(maintenancePanels,82);if(panel)return !archives[panel.archive].read?'ARŞİV GEREKLİ':hazardBypasses[panel.hazard]?'KAPALI':'BAKIM';
+ if(near(checkpoints,65,v=>!v.active))return 'KONTROL';
+ const relay=near(relays,78,v=>!v.active);if(relay)return !memories.every(m=>m.found)?'ANI GEREKLİ':relays.slice(0,relays.indexOf(relay)).some(r=>!r.active)?'ÖNCEKİ SİNYAL':'SİNYAL';
+ if(player.x>4650)return boss.alive?'GÖLGE':'ÇIKIŞ';
+ return 'ETKİLEŞ';
+}
+function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const dashButton=$('dash-control');if(dashButton){dashButton.classList.toggle('cooldown',player.dashCooldown>0);dashButton.textContent=player.dashCooldown>0?player.dashCooldown.toFixed(1):'KAÇ'}const interactButton=document.querySelector('[data-action="interact"]');if(interactButton)interactButton.textContent=interactionPrompt();updateLifts(dt);movePlayer(dt);
  for(let ei=0;ei<enemies.length;ei++){
   const e=enemies[ei];if(!e.alive)continue;
   e.hit=Math.max(0,e.hit-dt);e.cooldown=Math.max(0,e.cooldown-dt);
