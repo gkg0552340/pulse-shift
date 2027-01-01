@@ -435,6 +435,7 @@ addEventListener('blur',()=>{heldMoveKeys.clear();input.move=0;input.jump=false;
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&mode==='play'){
   mode='paused';stopAmbience();ui.pause.hidden=false;ui.touch.hidden=true;
-  input.move=0;input.jump=false;input.attack=false;input.dash=false;
+  input.move=0;input.jump=false;input.attack=false;input.dash=false;input.interact=false;
+  heldMoveKeys.clear();stickPointer=null;nub.style.transform='';
  }
 });
