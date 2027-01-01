@@ -277,7 +277,40 @@ function drawWorld(){
  rounded(4840,465,30,220,5,boss.alive?'#263d42':'#6c927e');rounded(4830,455,50,14,4,'#b69a70');if(!boss.alive){glow(4855,570,100,'rgba(135,232,190,ALPHA)',.32);ctx.fillStyle='#d2f2d9';ctx.font='bold 16px DM Sans';ctx.fillText('ÇIKIŞ',4815,440)}
  // enemies
  if(boss.active&&boss.alive){ctx.save();ctx.translate(boss.x,0);glow(0,640,boss.windup>0?115:82,'rgba(198,104,111,ALPHA)',boss.windup>0?.4:.24);if(boss.hp<=3){ctx.globalAlpha=.35+Math.sin(time*9)*.16;ctx.strokeStyle='#ef9b86';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,640,53+Math.sin(time*7)*5,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}if(boss.windup>0){ctx.globalAlpha=.5+Math.sin(time*22)*.3;ctx.strokeStyle='#f1b08d';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,642,72,-Math.PI*.85,Math.PI*.85);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#efaa91';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(boss.attackDir*35,680);ctx.lineTo(boss.attackDir*190,680);ctx.stroke();ctx.fillStyle='#ffe0bd';ctx.beginPath();ctx.arc(boss.attackDir*190,680,7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}rounded(-30,590,60,92,13,boss.hit>0?'#b28c7d':'#17252d');rounded(-25,605,50,38,9,'#35494d');ctx.fillStyle='#e4b17e';ctx.fillRect(-17,615,9,5);ctx.fillRect(8,615,9,5);line(-24,640,-47,670,'#263b40',12);line(24,640,47,670,'#263b40',12);rounded(-37,674,27,12,4,'#111c24');rounded(12,674,27,12,4,'#111c24');ctx.restore();ctx.save();ctx.translate(boss.x-70,525);rounded(0,0,140,10,4,'#1b2a30');rounded(2,2,136*(boss.hp/boss.maxHp),6,3,'#d78375');ctx.fillStyle='#f0d8b5';ctx.font='bold 13px DM Sans';ctx.fillText('GÖLGE',0,-9);ctx.restore()}
- for(let ei=0;ei<enemies.length;ei++){const e=enemies[ei];if(!e.alive)continue;ctx.save();ctx.translate(e.x,0);const moving=e.lunge>0||e.windup>0||Math.abs(e.dir)>0;const stride=Math.sin(time*8+e.x*.02)*(moving?3:1);const recoil=e.hit>0?Math.sin((e.hit/.3)*Math.PI)*5:0;glow(0,650,e.windup>0?82:55,ei===1?'rgba(112,185,207,ALPHA)':'rgba(216,111,103,ALPHA)',e.windup>0?.38:.2);if(e.windup>0){ctx.globalAlpha=.45+Math.sin(time*28)*.25;ctx.strokeStyle=ei===1?'#8de5f1':'#e9a477';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,650,42,-Math.PI*.9,Math.PI*.9);ctx.stroke();ctx.strokeStyle=ei===1?'#8de5f1':'#e9a477';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.attackDir*24,ei===1?637:680);ctx.lineTo(e.attackDir*(ei===1?230:142),ei===1?637:680);ctx.stroke();ctx.fillStyle=ei===1?'#b8f5fa':'#ffd0a6';ctx.beginPath();ctx.arc(e.attackDir*(ei===1?230:142),ei===1?637:680,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}ctx.translate(-recoil,0);ctx.rotate(e.lunge>0?-.12*e.attackDir:e.windup>0?.09*e.dir:0);rounded(-19,623,38,58,8,e.hit?'#c79a85':e.windup>0?'#69434a':ei===1?'#263e50':'#382e38');rounded(-14,635,28,18,5,'#9b6460');ctx.fillStyle=e.windup>0?'#ffe0a2':'#ffca83';ctx.fillStyle=ei===1?'#8de5f1':'#ffca83';ctx.fillRect(-9,641,6,3);ctx.fillRect(4,641,6,3);ctx.save();ctx.translate(-8,674);ctx.rotate(stride*.035);rounded(-7,0,12,16,3,'#172a32');ctx.restore();ctx.save();ctx.translate(8,674);ctx.rotate(-stride*.035);rounded(-5,0,12,16,3,'#172a32');ctx.restore();line(-12,625,e.windup>0?-34:-26,e.windup>0?638:647,'#78505a',6);if(e.windup>0){line(12,640,29,620,'#bd9272',6);glow(31,618,18,ei===1?'rgba(119,213,232,ALPHA)':'rgba(239,164,119,ALPHA)',.35)}if(e.hit>0){ctx.globalAlpha=.75;line(-22,648,-35,637,'#ffe0ce',2);line(20,650,34,640,'#ffe0ce',2);ctx.globalAlpha=1}if(e.windup>0){ctx.fillStyle='#e9b17b';ctx.fillRect(-20,604,40,3);ctx.fillStyle='#f7d7a6';ctx.fillRect(-20,604,40*(1-e.windup/(ei===2?.86:.58)),3)}ctx.fillStyle='rgba(5,12,17,.8)';ctx.fillRect(-22,594,44,5);if(ei===2){ctx.save();ctx.translate(e.dir*17,648);rounded(-5,-19,10,38,3,e.windup>0?'#e4b98a':'#78939b');line(0,-16,0,16,'#d5e1d9',2);ctx.restore()}ctx.fillStyle=ei===1?'#8de5f1':ei===2?'#a9c5cf':'#e9a477';ctx.fillRect(-21,595,42*(e.hp/(ei===0?2:ei===2?4:3)),3);ctx.restore()}
+ for(let ei=0;ei<enemies.length;ei++){
+  const e=enemies[ei];if(!e.alive)continue;
+  ctx.save();ctx.translate(e.x,0);
+  const ranged=ei===1,guardian=ei===2;
+  const stride=Math.sin(time*8+e.x*.02)*((e.lunge>0||e.windup>0)?3:1);
+  const recoil=e.hit>0?Math.sin((e.hit/.3)*Math.PI)*5:0;
+  const accent=ranged?'#83dce8':guardian?'#c1d2d0':'#e9a477';
+  glow(0,650,e.windup>0?82:55,ranged?'rgba(112,185,207,ALPHA)':guardian?'rgba(151,183,185,ALPHA)':'rgba(216,111,103,ALPHA)',e.windup>0?.38:.2);
+  if(e.windup>0){ctx.globalAlpha=.45+Math.sin(time*28)*.25;ctx.strokeStyle=accent;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,650,42,-Math.PI*.9,Math.PI*.9);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(e.attackDir*24,ranged?637:680);ctx.lineTo(e.attackDir*(ranged?230:142),ranged?637:680);ctx.stroke();ctx.fillStyle=accent;ctx.beginPath();ctx.arc(e.attackDir*(ranged?230:142),ranged?637:680,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+  ctx.translate(-recoil,0);ctx.rotate(e.lunge>0?-.12*e.attackDir:e.windup>0?.09*e.dir:0);
+  if(ranged){
+   // Slim signal hunter, shoulder receiver and energized arm cannon.
+   rounded(-15,618,30,61,7,e.hit?'#c79a85':'#203c4a');rounded(-19,627,9,34,4,'#365b68');rounded(10,627,9,34,4,'#365b68');rounded(-11,633,22,23,5,'#315b68');
+   line(-8,620,-18,603,'#7ba9b1',4);rounded(-22,594,12,20,4,'#263d4b');glow(-16,595,19,'rgba(105,216,235,ALPHA)',.28);ctx.fillStyle='#a5f2f4';ctx.beginPath();ctx.arc(-16,595,4,0,Math.PI*2);ctx.fill();
+   line(13,639,28,626,'#6d9ba5',5);glow(31,621,22,'rgba(119,213,232,ALPHA)',.42);ctx.fillStyle='#b8f5fa';ctx.beginPath();ctx.arc(31,621,6,0,Math.PI*2);ctx.fill();
+  }else if(guardian){
+   // Heavy plated guardian; its shield stays on the side facing the player.
+   rounded(-22,617,44,64,8,e.hit?'#c79a85':'#34464a');rounded(-18,625,36,27,5,'#657a78');rounded(-13,635,26,18,4,'#263b42');rounded(-25,610,16,16,4,'#526c6d');rounded(9,610,16,16,4,'#526c6d');
+   line(-13,619,-21,603,'#a7b8ad',5);line(13,619,21,603,'#a7b8ad',5);
+   ctx.save();ctx.translate(e.dir*25,648);rounded(-7,-25,14,50,4,e.windup>0?'#e0c08b':'#78969a');rounded(-4,-20,8,40,2,'#314d54');line(0,-16,0,16,'#d5e1d9',2);ctx.restore();
+   ctx.fillStyle='#d5e8dc';ctx.fillRect(-8,641,5,3);ctx.fillRect(4,641,5,3);
+  }else{
+   // Ragged tunnel stalker with hooked melee limb and exposed shoulder plates.
+   rounded(-18,622,36,59,8,e.hit?'#c79a85':e.windup>0?'#69434a':'#382e38');rounded(-14,634,28,20,5,'#9b6460');rounded(-20,627,9,27,4,'#4d3940');rounded(11,627,9,27,4,'#4d3940');
+   line(-12,627,-25,616,'#a16d61',7);line(12,640,29,620,'#bd9272',6);line(-18,624,-24,612,'#d18e72',3);line(18,627,27,612,'#d18e72',3);
+   ctx.fillStyle='#ffca83';ctx.fillRect(-9,641,6,3);ctx.fillRect(4,641,6,3);
+  }
+  ctx.save();ctx.translate(-8,674);ctx.rotate(stride*.035);rounded(-7,0,12,16,3,'#172a32');ctx.restore();ctx.save();ctx.translate(8,674);ctx.rotate(-stride*.035);rounded(-5,0,12,16,3,'#172a32');ctx.restore();
+  if(e.hit>0){ctx.globalAlpha=.75;line(-22,648,-35,637,'#ffe0ce',2);line(20,650,34,640,'#ffe0ce',2);ctx.globalAlpha=1}
+  if(e.windup>0){ctx.fillStyle='#e9b17b';ctx.fillRect(-20,604,40,3);ctx.fillStyle='#f7d7a6';ctx.fillRect(-20,604,40*(1-e.windup/(guardian?.86:.58)),3)}
+  ctx.fillStyle='rgba(5,12,17,.85)';ctx.fillRect(-23,592,46,5);ctx.fillStyle=accent;ctx.fillRect(-21,593,42*(e.hp/(ei===0?2:guardian?4:3)),3);
+  ctx.fillStyle='#d7e3dc';ctx.font='bold 8px DM Sans';ctx.textAlign='center';ctx.fillText(ranged?'SİNYAL AVCISI':guardian?'KALKANLI MUHAFIZ':'TÜNEL AVCISI',0,584);ctx.textAlign='left';
+  ctx.restore();
+ }
  for(const p of projectiles){ctx.save();ctx.globalAlpha=.65;line(p.x-p.vx*.055,p.y,p.x,p.y,p.reflected?'#f4d58a':'#68bdcf',5);ctx.restore();glow(p.x,p.y,38,p.reflected?'rgba(244,213,138,ALPHA)':'rgba(119,213,232,ALPHA)',.42);ctx.fillStyle=p.reflected?'#ffe5a5':'#9be9ef';ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e2ffff';ctx.lineWidth=2;ctx.stroke()}
  drawPlayer();
  for(const p of particles){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
