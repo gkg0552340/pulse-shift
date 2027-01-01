@@ -8,7 +8,7 @@ const input={move:0,jump:false,attack:false,dash:false,interact:false};
 const player={x:110,y:0,w:42,h:78,vx:0,vy:0,face:1,grounded:false,hp:3,invuln:0,attackTime:0,attackCooldown:0,attackBuffer:0,attackDir:1,dashTime:0,dashCooldown:0,dashDir:1,walk:0,checkpoint:110,jumpBuffer:0,coyoteTime:0};
 const platforms=[
 {x:0,y:690,w:930},{x:1030,y:690,w:760},{x:1880,y:690,w:740},{x:2700,y:690,w:760},{x:3550,y:690,w:1550},
-{x:720,y:570,w:180},{x:1390,y:555,w:190},{x:2200,y:570,w:210},{x:2470,y:470,w:110},{x:2600,y:540,w:110},{x:3050,y:530,w:210},{x:4050,y:570,w:220}
+{x:720,y:570,w:180},{x:1390,y:575,w:190},{x:2200,y:570,w:210},{x:2470,y:470,w:110},{x:2600,y:540,w:110},{x:3050,y:530,w:210},{x:4050,y:570,w:220}
 ];
 const lifts=[
  {x:1950,y:640,prevY:640,w:112,h:18,minY:492,maxY:650,speed:72,dir:-1},
