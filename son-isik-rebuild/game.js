@@ -15,6 +15,7 @@ const enemies=[{x:1190,min:1100,max:1510,dir:1,hp:2,alive:true,hit:0},{x:2850,mi
 const checkpoints=[{x:960,active:false},{x:2600,active:false},{x:3540,active:false}];
 const cameraZones=[{x:0,w:1700},{x:1700,w:1700},{x:3400,w:1700}];
 const particles=[];
+const hazards=[{x:1625,w:74,phase:0},{x:3420,w:82,phase:1.7}];
 function resize(){const dpr=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}addEventListener('resize',resize);resize();
 function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
@@ -37,6 +38,7 @@ function movePlayer(dt){
  player.vy=Math.min(1000,player.vy+gravity*dt);player.y+=player.vy*dt;player.grounded=false;
  for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&prevY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.grounded=true}}
  if(player.y>H+400){player.x=player.checkpoint;player.y=612;player.vy=0;damage(true)}
+ for(const h of hazards){const overlaps=player.x+player.w>h.x&&player.x<h.x+h.w;if(overlaps&&player.grounded&&player.invuln<=0)damage()}
  player.invuln=Math.max(0,player.invuln-dt);player.attackTime=Math.max(0,player.attackTime-dt);player.attackCooldown=Math.max(0,player.attackCooldown-dt);
  if(input.attack&&player.attackCooldown<=0){player.attackTime=.22;player.attackCooldown=.42;emit(player.x+player.w/2+player.face*35,player.y+35,'#f2c17d',5)}input.attack=false;
  if(player.attackTime>0){for(const e of enemies){if(!e.alive||e.hit>0)continue;const box={x:player.face>0?player.x+player.w:player.x-54,y:player.y+14,w:56,h:52};if(rectsOverlap(box,{x:e.x-20,y:625,w:40,h:55})){e.hp--;e.hit=.3;e.x+=player.face*22;emit(e.x,630,'#e99583',9);if(e.hp<=0){e.alive=false;showNotice('TEHDİT ETKİSİZ HALE GETİRİLDİ')}}}}
@@ -51,6 +53,8 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;movePl
  for(const cp of checkpoints){if(!cp.active&&Math.abs(player.x-cp.x)<22){cp.active=true;player.checkpoint=cp.x;showNotice('KAYIT NOKTASI AKTİF')}}
  for(const m of memories){if(!m.found&&Math.abs(player.x-m.x)<45&&Math.abs(player.y+35-m.y)<70){input.interact=true;}}
  if(input.interact){input.interact=false;interact()}
+ const count=memories.filter(m=>m.found).length;
+ $('goal').textContent=count<3?'Anı parçalarını bul · '+count+'/3':'Son sinyale ulaş';
  camera=lerp(camera,clamp(player.x-W*.34,0,worldWidth-W),Math.min(1,dt*5));
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
  if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0)ui.notice.style.opacity='0'}
@@ -80,6 +84,23 @@ function drawWorld(){
  for(let x=280;x<worldWidth;x+=620){ctx.fillStyle='#243d43';ctx.fillRect(x,455,52,235);ctx.fillStyle='#52645e';ctx.fillRect(x-7,450,66,12);for(let j=0;j<5;j++){ctx.fillStyle=j%2?'#d3a66e':'#26383b';ctx.fillRect(x+4+j*9,650,8,20)}}
  // memories
  for(const m of memories){if(m.found)continue;const bob=Math.sin(time*2.3+m.x)*9;glow(m.x,m.y+bob,65,'rgba(238,190,119,ALPHA)',.35);ctx.save();ctx.translate(m.x,m.y+bob);ctx.rotate(time*.55);ctx.fillStyle='#f0c17d';ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(13,0);ctx.lineTo(0,19);ctx.lineTo(-13,0);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0c9';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+ // station set dressing: benches, signal cabinets and cable trays
+ for(let x=180;x<worldWidth;x+=880){
+   rounded(x,610,150,12,3,'#263c40');rounded(x+8,622,10,38,2,'#172a31');rounded(x+132,622,10,38,2,'#172a31');
+   rounded(x+190,500,42,120,4,'#1a3038');ctx.strokeStyle='#48645f';ctx.strokeRect(x+190,500,42,120);
+   for(let k=0;k<3;k++){ctx.fillStyle=k===1?'#d4a56c':'#52736d';ctx.fillRect(x+200,515+k*18,20,5)}
+   line(x+240,440,x+240,690,'#253e45',5);
+ }
+ // ceiling pipes and hanging lamps
+ for(let x=0;x<worldWidth;x+=320){line(x,345,x+250,345,'#40575a',8);line(x+12,354,x+12,390,'#263d43',4);glow(x+128,405,76,'rgba(124,211,191,ALPHA)',.08);rounded(x+116,392,24,7,3,'#91b9a7')}
+ // warning floor grates / steam hazards
+ for(const h of hazards){
+   const pulse=.55+Math.sin(time*5+h.phase)*.25;
+   ctx.fillStyle='#1c292d';ctx.fillRect(h.x,682,h.w,8);
+   for(let k=0;k<6;k++){ctx.fillStyle=k%2?'#d4a66d':'#25383b';ctx.fillRect(h.x+k*13,681,8,9)}
+   glow(h.x+h.w/2,660,45,'rgba(214,173,112,ALPHA)',pulse*.18);
+   for(let k=0;k<4;k++){const rise=(time*75+k*24+h.phase*35)%70;ctx.globalAlpha=(1-rise/70)*.32;ctx.fillStyle='#a5c6b7';ctx.beginPath();ctx.ellipse(h.x+12+k*17,655-rise,5+rise*.07,10+rise*.12,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+ }
  // checkpoints
  for(const cp of checkpoints){glow(cp.x,630,cp.active?70:38,'rgba(126,225,203,ALPHA)',cp.active?.24:.08);rounded(cp.x-8,632,16,58,3,cp.active?'#8ce5d2':'#526b69');}
  // enemies
