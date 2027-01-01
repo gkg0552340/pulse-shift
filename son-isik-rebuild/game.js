@@ -47,7 +47,7 @@ const bossWave={x:0,r:0,life:0,active:false,hit:false,pulses:1,delay:0};
 const hazards=[{x:1625,w:74,phase:0},{x:3420,w:82,phase:1.7}];
 const hazardBypasses=[false,false];
 const maintenancePanels=[{x:1750,archive:0,hazard:0},{x:3620,archive:2,hazard:1}];
-function resize(){const dpr=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}addEventListener('resize',resize);resize();
+function resize(){const dpr=Math.min(devicePixelRatio||1,1.7),portrait=innerHeight>innerWidth,viewW=portrait?innerHeight:innerWidth,viewH=portrait?innerWidth:innerHeight;canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}addEventListener('resize',resize);resize();
 function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 function glow(x,y,r,color,alpha=1){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color.replace('ALPHA',alpha));g.addColorStop(1,color.replace('ALPHA','0'));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
