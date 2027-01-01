@@ -207,7 +207,7 @@ function update(dt){time+=dt;if(mode!=='play'||!ui.dialogue.hidden)return;const 
  for(const m of memories){if(!m.found&&Math.abs(player.x-m.x)<45&&Math.abs(player.y+35-m.y)<70){input.interact=true;}}
  const didInteract=input.interact;
  if(didInteract){input.interact=false;interact()}
- const scene=!didInteract&&ui.dialogue.hidden?echoScenes.find(v=>!v.seen&&Math.abs(player.x-v.x)<92):null;
+ const scene=!didInteract&&ui.dialogue.hidden?echoScenes.find(v=>!v.seen&&Math.abs(player.x-v.x)<92&&Math.abs(player.y+player.h-646)<90):null;
  if(scene){scene.seen=true;emit(scene.x,625,'#b8a5e8',22);saveGame();showDialogue(scene.lines)}
  const count=memories.filter(m=>m.found).length;
  $('goal').textContent=count<3?'Anı parçalarını bul · '+count+'/3':!relays.every(r=>r.active)?'Sinyal düğümlerini etkinleştir · '+relays.filter(r=>r.active).length+'/3':boss.alive?'Gölgeyi yen ve çıkışa ulaş':'ÇIKIŞA ULAŞ';
