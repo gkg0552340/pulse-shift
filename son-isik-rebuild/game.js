@@ -112,7 +112,7 @@ $('continue-save').addEventListener('click',restoreSave);
 function toggleSound(){soundEnabled=!soundEnabled;if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(soundEnabled?.52:0,audioCtx.currentTime,.04);$('sound-toggle').textContent=soundEnabled?'♫':'♪̸';$('sound-toggle').setAttribute('aria-label',soundEnabled?'Sesi kapat':'Sesi aç');showNotice(soundEnabled?'SES AÇIK':'SES KAPALI')}
 $('sound-toggle').addEventListener('click',()=>{initAudio();toggleSound()});
 
-function begin(){initAudio();startAmbience();sfx('checkpoint');reset(true);mode='play';ui.title.hidden=true;ui.hud.hidden=false;ui.touch.hidden=false;showDialogue([['ARIN','Başım... Sanki günlerdir uyuyorum.'],['BİLİNMEYEN','Arin. Sonunda uyandın.'],['ARIN','Bu sesi tanıyorum. Ama bu mümkün değil.'],['BİLİNMEYEN','Sol çubukla yürü. ZIPLA ve VUR ile savaş. KAÇ, kısa süreliğine darbelerden korur.']])}
+function begin(){initAudio();startAmbience();sfx('checkpoint');reset(true);mode='play';ui.title.hidden=true;ui.hud.hidden=false;ui.touch.hidden=false;ui.pause.hidden=true;ui.ending.hidden=true;ui.flash.style.opacity='0';flashTimer=0;showDialogue([['ARIN','Başım... Sanki günlerdir uyuyorum.'],['BİLİNMEYEN','Arin. Sonunda uyandın.'],['ARIN','Bu sesi tanıyorum. Ama bu mümkün değil.'],['BİLİNMEYEN','Sol çubukla yürü. ZIPLA ve VUR ile savaş. KAÇ, kısa süreliğine darbelerden korur.']])}
 $('begin').addEventListener('click',begin);$('replay').addEventListener('click',begin);$('restart').addEventListener('click',begin);
 $('pause').addEventListener('click',()=>{if(mode==='play'){mode='paused';stopAmbience();ui.pause.hidden=false;ui.touch.hidden=true}});
 $('resume').addEventListener('click',()=>{initAudio();startAmbience();mode='play';ui.pause.hidden=true;ui.touch.hidden=false});
