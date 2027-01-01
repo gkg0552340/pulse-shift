@@ -367,7 +367,7 @@ function drawWorld(){
   ctx.fillStyle='#d7e3dc';ctx.font='bold 8px DM Sans';ctx.textAlign='center';ctx.fillText(ranged?'SİNYAL AVCISI':guardian?'KALKANLI MUHAFIZ':'TÜNEL AVCISI',0,584);ctx.textAlign='left';
   ctx.restore();
  }
- for(const p of projectiles){if(p.delay>0)continue;ctx.save();ctx.globalAlpha=.65;line(p.x-p.vx*.055,p.y,p.x,p.y,p.reflected?'#f4d58a':'#68bdcf',5);ctx.restore();glow(p.x,p.y,38,p.reflected?'rgba(244,213,138,ALPHA)':'rgba(119,213,232,ALPHA)',.42);ctx.fillStyle=p.reflected?'#ffe5a5':'#9be9ef';ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e2ffff';ctx.lineWidth=2;ctx.stroke()}
+ for(const p of projectiles){if(p.delay>0){const pulse=.45+.25*Math.sin(time*24);ctx.save();ctx.globalAlpha=pulse*.48;line(p.x,p.y,p.x+Math.sign(p.vx)*76,p.y,'#83dce8',2);ctx.restore();glow(p.x,p.y,24,'rgba(119,213,232,ALPHA)',pulse*.42);ctx.fillStyle='#b8f5fa';ctx.beginPath();ctx.arc(p.x,p.y,6+pulse*2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e2ffff';ctx.lineWidth=1.5;ctx.stroke();continue}ctx.save();ctx.globalAlpha=.65;line(p.x-p.vx*.055,p.y,p.x,p.y,p.reflected?'#f4d58a':'#68bdcf',5);ctx.restore();glow(p.x,p.y,38,p.reflected?'rgba(244,213,138,ALPHA)':'rgba(119,213,232,ALPHA)',.42);ctx.fillStyle=p.reflected?'#ffe5a5':'#9be9ef';ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e2ffff';ctx.lineWidth=2;ctx.stroke()}
  drawPlayer();
  for(const p of particles){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  ctx.restore();
